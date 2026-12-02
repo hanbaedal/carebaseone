@@ -7,8 +7,8 @@ const { MongoClient } = require("mongodb");
 async function main() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    console.error("MONGODB_URI 필요");
-    process.exit(1);
+    console.log("[clear-footer] MONGODB_URI 없음 — 건너뜀");
+    process.exit(0);
   }
   const client = new MongoClient(uri);
   await client.connect();
@@ -36,6 +36,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+  console.warn("[clear-footer] skipped:", err?.message ?? err);
+  process.exit(0);
 });

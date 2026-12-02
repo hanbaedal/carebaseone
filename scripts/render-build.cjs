@@ -1,10 +1,9 @@
 const { execSync } = require("node:child_process");
 
+/** Render postinstall — 빌드는 buildCommand의 `npm run build`만 사용 (중복 빌드 시 OOM·502 방지) */
 if (process.env.RENDER !== "true") {
   process.exit(0);
 }
-
-execSync("npx next build --webpack", { stdio: "inherit" });
 
 if (process.env.MONGODB_URI) {
   try {

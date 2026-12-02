@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "postinstall": "node scripts/render-build.cjs",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0",
     "db:ping": "node scripts/diagnose-mongodb.cjs",
     "staff:sync-seed": "node scripts/sync-seed-users.cjs",
     "staff:reset": "node scripts/reset-staff-accounts.cjs",
