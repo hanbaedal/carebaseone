@@ -2,7 +2,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CmsSectionHero } from "@/components/CmsSectionHero";
 import { NoticePostsTable } from "@/components/NoticePostsTable";
 import { listPosts } from "@/lib/posts";
-import { ensurePostSeed } from "@/lib/seed-posts";
 import { getApprovedMember } from "@/lib/member-session";
 import { resolveLocale } from "@/lib/locale";
 import { GUEST_CONTENT_MAX } from "@/lib/guest-layout";
@@ -17,7 +16,6 @@ export default async function NoticePage({
   params: Promise<{ locale: string }>;
 }) {
   resolveLocale((await params).locale);
-  await ensurePostSeed();
   const t = await getTranslations("community");
   const locale = await getLocale();
   const member = await getApprovedMember();

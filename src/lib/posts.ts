@@ -3,19 +3,29 @@ import { formatKoreaDateTimeStorage, mongoCreated, mongoUpdated } from "@/lib/ko
 import { ensurePostSeed } from "@/lib/seed-posts";
 
 export async function listPosts(type: PostType, memberOk: boolean) {
-  await ensurePostSeed();
-  const visibility = memberOk
-    ? (["public", "member"] as const)
-    : (["public"] as const);
-  return (await posts())
-    .find({ type, published: true, visibility: { $in: [...visibility] } })
-    .sort({ pinned: -1, createdAt: -1 })
-    .toArray();
+  try {
+    await ensurePostSeed();
+    const visibility = memberOk
+      ? (["public", "member"] as const)
+      : (["public"] as const);
+    return (await posts())
+      .find({ type, published: true, visibility: { $in: [...visibility] } })
+      .sort({ pinned: -1, createdAt: -1 })
+      .toArray();
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }
 
 export async function findPostBySlug(slug: string) {
-  await ensureIndexes();
-  return (await posts()).findOne({ slug, published: true });
+  try {
+    await ensureIndexes();
+    return (await posts()).findOne({ slug, published: true });
+  } catch {
+    /* DB 일시 장애 시 없음으로 처리해 404 표시 */
+    return null;
+  }
 }
 
 export async function listAllPosts(type?: PostType) {

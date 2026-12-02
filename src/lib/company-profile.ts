@@ -41,11 +41,15 @@ const emptyProfile = (): CompanyProfileInput => ({
 });
 
 export async function getCompanyProfile(): Promise<CompanyProfileInput> {
-  await ensureIndexes();
-  const doc = await (await companyProfile()).findOne({ _id: "site" });
-  if (doc) {
-    const { _id, updatedAt, updatedAtKst, updatedBy, ...rest } = doc;
-    return withSiteSnsDefaults(rest);
+  try {
+    await ensureIndexes();
+    const doc = await (await companyProfile()).findOne({ _id: "site" });
+    if (doc) {
+      const { _id, updatedAt, updatedAtKst, updatedBy, ...rest } = doc;
+      return withSiteSnsDefaults(rest);
+    }
+  } catch {
+    // DB 연결 실패 시 기본값으로 표시하고 페이지 500을 막음
   }
   const messages = (await getCmsMessages("ko")) as { meta?: { site?: string } };
   const base = emptyProfile();

@@ -14,25 +14,35 @@ export async function listPublishedMedia(
   category?: MediaCategory,
   memberApproved = false,
 ) {
-  await ensureMediaReady();
-  const filter: Record<string, unknown> = {
-    published: true,
-    audience: memberApproved ? { $in: ["public", "member"] } : "public",
-  };
-  if (category) filter.category = category;
-  return (await media()).find(filter).sort({ createdAt: -1 }).toArray();
+  try {
+    await ensureMediaReady();
+    const filter: Record<string, unknown> = {
+      published: true,
+      audience: memberApproved ? { $in: ["public", "member"] } : "public",
+    };
+    if (category) filter.category = category;
+    return (await media()).find(filter).sort({ createdAt: -1 }).toArray();
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }
 
 /** 자료실: 문서·PDF 위주 — 특허·갤러리(이미지 전시) 제외 */
 export async function listArchiveMedia(memberApproved = false) {
-  await ensureMediaReady();
-  const filter: Record<string, unknown> = {
-    published: true,
-    category: { $nin: ["patent", "gallery"] },
-    audience: memberApproved ? { $in: ["public", "member"] } : "public",
-  };
-  const docs = await (await media()).find(filter).sort({ createdAt: -1 }).toArray();
-  return docs.filter((d) => !showOnPublicGallery(d));
+  try {
+    await ensureMediaReady();
+    const filter: Record<string, unknown> = {
+      published: true,
+      category: { $nin: ["patent", "gallery"] },
+      audience: memberApproved ? { $in: ["public", "member"] } : "public",
+    };
+    const docs = await (await media()).find(filter).sort({ createdAt: -1 }).toArray();
+    return docs.filter((d) => !showOnPublicGallery(d));
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }
 
 export async function listAllMedia() {
@@ -126,22 +136,27 @@ export async function findMediaBySlug(slug: string) {
 
 /** 공개 커뮤니티 갤러리 — 관리 이미지 갤러리와 동일 풀(공개·파일 있음·공개갤러리 체크) */
 export async function listPublicGalleryMedia(memberApproved = false): Promise<MediaDoc[]> {
-  await ensureMediaReady();
-  await ensureCmsGallerySeed();
-  await repairGalleryImageMime();
-  const { repairGalleryDiskMirrors, repairGalleryPublicChannels } = await import("@/lib/media-crud");
-  await repairGalleryDiskMirrors();
-  await repairGalleryPublicChannels();
-  const { galleryFileMissing } = await import("@/lib/gallery-thumb-src");
-  const docs = await listMediaForAdmin("gallery");
-  return docs.filter((d) => {
-    if (!d.published) return false;
-    if (!isGalleryMediaFile(d.fileName, d.mime)) return false;
-    if (galleryFileMissing(d)) return false;
-    if (!showOnPublicGallery(d)) return false;
-    if (d.audience === "member" && !memberApproved) return false;
-    return true;
-  });
+  try {
+    await ensureMediaReady();
+    await ensureCmsGallerySeed();
+    await repairGalleryImageMime();
+    const { repairGalleryDiskMirrors, repairGalleryPublicChannels } = await import("@/lib/media-crud");
+    await repairGalleryDiskMirrors();
+    await repairGalleryPublicChannels();
+    const { galleryFileMissing } = await import("@/lib/gallery-thumb-src");
+      const docs = await listMediaForAdmin("gallery");
+    return docs.filter((d) => {
+      if (!d.published) return false;
+      if (!isGalleryMediaFile(d.fileName, d.mime)) return false;
+      if (galleryFileMissing(d)) return false;
+      if (!showOnPublicGallery(d)) return false;
+      if (d.audience === "member" && !memberApproved) return false;
+      return true;
+    });
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }
 
 export function publicGalleryImageSrc(item: MediaDoc) {
@@ -152,26 +167,31 @@ export function publicGalleryImageSrc(item: MediaDoc) {
 export async function listProductLineGalleryMedia(
   category: ProductLineCategory,
 ): Promise<MediaDoc[]> {
-  await ensureMediaReady();
-  await ensureCmsGallerySeed();
-  await repairGalleryImageMime();
-  const { repairGalleryDiskMirrors } = await import("@/lib/media-crud");
-  await repairGalleryDiskMirrors();
-  await ensureProductLineGalleryFromCatalog();
-  const { backfillProductLineCategoryFromCatalog } = await import(
-    "@/lib/product-line-gallery-migrate"
-  );
-  await backfillProductLineCategoryFromCatalog(category);
-  const { repairProductLineChannelsShape } = await import("@/lib/gallery-product-line-limit");
-  await repairProductLineChannelsShape();
+  try {
+    await ensureMediaReady();
+    await ensureCmsGallerySeed();
+    await repairGalleryImageMime();
+    const { repairGalleryDiskMirrors } = await import("@/lib/media-crud");
+    await repairGalleryDiskMirrors();
+    await ensureProductLineGalleryFromCatalog();
+    const { backfillProductLineCategoryFromCatalog } = await import(
+      "@/lib/product-line-gallery-migrate"
+    );
+    await backfillProductLineCategoryFromCatalog(category);
+    const { repairProductLineChannelsShape } = await import("@/lib/gallery-product-line-limit");
+    await repairProductLineChannelsShape();
 
-  const docs = await listMediaForAdmin("gallery");
+    const docs = await listMediaForAdmin("gallery");
 
-  return docs
-    .filter((d) => {
-      if (!d.published) return false;
-      if (!isGalleryImageFile(d.fileName, d.mime)) return false;
-      return resolveProductLines(resolveMediaChannels(d))[category];
-    })
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return docs
+      .filter((d) => {
+        if (!d.published) return false;
+        if (!isGalleryImageFile(d.fileName, d.mime)) return false;
+        return resolveProductLines(resolveMediaChannels(d))[category];
+      })
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }

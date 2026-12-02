@@ -56,8 +56,13 @@ export async function ensureProductSeed() {
 }
 
 export async function listActiveProducts() {
-  await ensureProductSeed();
-  return (await products()).find({ active: true }).sort({ createdAt: 1 }).toArray();
+  try {
+    await ensureProductSeed();
+    return (await products()).find({ active: true }).sort({ createdAt: 1 }).toArray();
+  } catch {
+    /* DB 일시 장애 시 빈 목록으로 렌더 (500 방지) */
+    return [];
+  }
 }
 
 export async function listAllProducts() {
