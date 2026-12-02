@@ -4,30 +4,56 @@ const databaseName = "carebaseone";
 
 const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient;
+  mongoConnectPromise?: Promise<MongoClient>;
 };
 
-export async function getDatabase() {
-  const uri = process.env.MONGODB_URI;
+/** Render 대시보드 붙여넣기 시 따옴표·공백 제거 */
+export function resolveMongoUri(): string {
+  let uri = process.env.MONGODB_URI?.trim() ?? "";
+  if (
+    (uri.startsWith('"') && uri.endsWith('"')) ||
+    (uri.startsWith("'") && uri.endsWith("'"))
+  ) {
+    uri = uri.slice(1, -1).trim();
+  }
+  return uri;
+}
+
+const clientOptions = {
+  serverSelectionTimeoutMS: 20_000,
+  connectTimeoutMS: 20_000,
+  maxPoolSize: 10,
+} as const;
+
+async function getClient(): Promise<MongoClient> {
+  const uri = resolveMongoUri();
   if (!uri) {
     throw new Error("MONGODB_URI is not set");
   }
-  const client = globalForMongo.mongoClient ?? new MongoClient(uri);
-  globalForMongo.mongoClient = client;
-  await client.connect();
+
+  if (globalForMongo.mongoClient) {
+    return globalForMongo.mongoClient;
+  }
+
+  if (!globalForMongo.mongoConnectPromise) {
+    const client = new MongoClient(uri, clientOptions);
+    globalForMongo.mongoConnectPromise = client.connect().then(() => {
+      globalForMongo.mongoClient = client;
+      return client;
+    });
+  }
+
+  return globalForMongo.mongoConnectPromise;
+}
+
+export async function getDatabase() {
+  const client = await getClient();
   return client.db(databaseName);
 }
 
 export async function getCollection<T extends Document>(
   name: string,
 ): Promise<Collection<T>> {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    throw new Error("MONGODB_URI is not set");
-  }
-
-  const client = globalForMongo.mongoClient ?? new MongoClient(uri);
-  globalForMongo.mongoClient = client;
-
-  await client.connect();
+  const client = await getClient();
   return client.db(databaseName).collection<T>(name);
 }

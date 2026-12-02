@@ -8,6 +8,7 @@ import { clearMemberSession } from "@/lib/member-session";
 import { clearSession, getSession, setSession } from "@/lib/session";
 import { users } from "@/lib/db";
 import { getCompanyProfile, saveCompanyProfile, type CompanyProfileInput } from "@/lib/company-profile";
+import { resolveMongoUri } from "@/lib/mongodb";
 import {
   authenticate,
   createAdmin,
@@ -32,6 +33,9 @@ export async function login(
   }
   if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
     return { error: "서버 로그인 설정이 필요합니다." };
+  }
+  if (!resolveMongoUri()) {
+    return { error: "서버에 MONGODB_URI가 설정되지 않았습니다. Render Environment를 확인해 주세요." };
   }
 
   try {
@@ -72,7 +76,8 @@ export async function login(
     });
     await setSession({ username: user.username, role: user.role });
     return { ok: true as const };
-  } catch {
+  } catch (err) {
+    console.error("[CAREBASE login db]", err instanceof Error ? err.message : err);
     return { error: "데이터베이스에 연결할 수 없습니다." };
   }
 }
