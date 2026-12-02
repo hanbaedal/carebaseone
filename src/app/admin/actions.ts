@@ -8,6 +8,7 @@ import { clearMemberSession } from "@/lib/member-session";
 import { clearSession, getSession, setSession } from "@/lib/session";
 import { users } from "@/lib/db";
 import { getCompanyProfile, saveCompanyProfile, type CompanyProfileInput } from "@/lib/company-profile";
+import { mongoConnectHint } from "@/lib/mongo-error-hint";
 import { resolveMongoUri } from "@/lib/mongodb";
 import {
   authenticate,
@@ -77,8 +78,11 @@ export async function login(
     await setSession({ username: user.username, role: user.role });
     return { ok: true as const };
   } catch (err) {
-    console.error("[CAREBASE login db]", err instanceof Error ? err.message : err);
-    return { error: "데이터베이스에 연결할 수 없습니다." };
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[CAREBASE login db]", message);
+    return {
+      error: `데이터베이스에 연결할 수 없습니다. ${mongoConnectHint(message)}`,
+    };
   }
 }
 

@@ -6,6 +6,7 @@ import { getCmsMessages } from "@/lib/content";
 import { getApprovedMember } from "@/lib/member-session";
 import { getSession, clearSession } from "@/lib/session";
 import { getSiteBrand } from "@/lib/site-brand";
+import { mongoConnectHint } from "@/lib/mongo-error-hint";
 import { findUser } from "@/lib/users";
 import type { AbstractIntlMessages } from "next-intl";
 
@@ -22,10 +23,19 @@ export default async function ConsoleLayout({
   let user;
   try {
     user = await findUser(session.username);
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[CAREBASE admin layout db]", message);
     return (
-      <main className="mx-auto max-w-lg px-4 py-8 text-sm">
-        데이터베이스에 연결할 수 없습니다.
+      <main className="mx-auto max-w-lg space-y-2 px-4 py-8 text-sm">
+        <p>데이터베이스에 연결할 수 없습니다.</p>
+        <p className="text-[11px] leading-5 text-ink/55">{mongoConnectHint(message)}</p>
+        <p className="text-[11px] text-ink/45">
+          점검:{" "}
+          <a href="/api/health/db" className="text-brand underline">
+            /api/health/db
+          </a>
+        </p>
       </main>
     );
   }

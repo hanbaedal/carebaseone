@@ -19,11 +19,15 @@ export function resolveMongoUri(): string {
   return uri;
 }
 
-const clientOptions = {
-  serverSelectionTimeoutMS: 20_000,
-  connectTimeoutMS: 20_000,
-  maxPoolSize: 10,
-} as const;
+function mongoClientOptions(): ConstructorParameters<typeof MongoClient>[1] {
+  return {
+    serverSelectionTimeoutMS: 20_000,
+    connectTimeoutMS: 20_000,
+    maxPoolSize: 10,
+    // Render 등에서 SRV·IPv6 이슈 완화
+    ...(process.env.RENDER === "true" ? { family: 4 } : {}),
+  };
+}
 
 async function getClient(): Promise<MongoClient> {
   const uri = resolveMongoUri();
@@ -36,7 +40,7 @@ async function getClient(): Promise<MongoClient> {
   }
 
   if (!globalForMongo.mongoConnectPromise) {
-    const client = new MongoClient(uri, clientOptions);
+    const client = new MongoClient(uri, mongoClientOptions());
     globalForMongo.mongoConnectPromise = client.connect().then(() => {
       globalForMongo.mongoClient = client;
       return client;
