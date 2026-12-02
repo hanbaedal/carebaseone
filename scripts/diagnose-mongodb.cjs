@@ -2,6 +2,7 @@ const { MongoClient } = require("mongodb");
 
 function resolveMongoUri() {
   let uri = (process.env.MONGODB_URI ?? "").trim();
+  uri = uri.replace(/^MONGODB_URI\s*=\s*/i, "").trim();
   if (
     (uri.startsWith('"') && uri.endsWith('"')) ||
     (uri.startsWith("'") && uri.endsWith("'"))

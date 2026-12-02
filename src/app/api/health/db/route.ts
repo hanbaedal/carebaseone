@@ -1,5 +1,9 @@
 import { getDatabase, resolveMongoUri } from "@/lib/mongodb";
-import { mongoConnectHint, reasonFromMongoError } from "@/lib/mongo-error-hint";
+import {
+  mongoConnectHint,
+  reasonFromMongoError,
+  redactMongoError,
+} from "@/lib/mongo-error-hint";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +31,7 @@ export async function GET() {
       ok: false,
       reason: reasonFromMongoError(message),
       hint: mongoConnectHint(message),
+      detail: redactMongoError(message),
     });
   }
 }

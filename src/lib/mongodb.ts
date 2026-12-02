@@ -7,9 +7,13 @@ const globalForMongo = globalThis as typeof globalThis & {
   mongoConnectPromise?: Promise<MongoClient>;
 };
 
-/** Render 대시보드 붙여넣기 시 따옴표·공백 제거 */
+/** Render 대시보드 붙여넣기 시 따옴표·공백·키 이름 접두 제거 */
 export function resolveMongoUri(): string {
   let uri = process.env.MONGODB_URI?.trim() ?? "";
+  const keyPrefix = /^MONGODB_URI\s*=\s*/i;
+  if (keyPrefix.test(uri)) {
+    uri = uri.replace(keyPrefix, "").trim();
+  }
   if (
     (uri.startsWith('"') && uri.endsWith('"')) ||
     (uri.startsWith("'") && uri.endsWith("'"))
@@ -24,8 +28,6 @@ function mongoClientOptions(): ConstructorParameters<typeof MongoClient>[1] {
     serverSelectionTimeoutMS: 20_000,
     connectTimeoutMS: 20_000,
     maxPoolSize: 10,
-    // Render 등에서 SRV·IPv6 이슈 완화
-    ...(process.env.RENDER === "true" ? { family: 4 } : {}),
   };
 }
 
@@ -41,10 +43,17 @@ async function getClient(): Promise<MongoClient> {
 
   if (!globalForMongo.mongoConnectPromise) {
     const client = new MongoClient(uri, mongoClientOptions());
-    globalForMongo.mongoConnectPromise = client.connect().then(() => {
-      globalForMongo.mongoClient = client;
-      return client;
-    });
+    globalForMongo.mongoConnectPromise = client
+      .connect()
+      .then(() => {
+        globalForMongo.mongoClient = client;
+        return client;
+      })
+      .catch((err) => {
+        globalForMongo.mongoConnectPromise = undefined;
+        void client.close().catch(() => undefined);
+        throw err;
+      });
   }
 
   return globalForMongo.mongoConnectPromise;
