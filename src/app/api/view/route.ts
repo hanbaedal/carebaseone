@@ -1,4 +1,5 @@
 import { recordPageView } from "@/lib/stats";
+import { getMemberSession } from "@/lib/member-session";
 import { getSession } from "@/lib/session";
 
 const locales = new Set(["ko", "en", "zh"]);
@@ -24,13 +25,22 @@ export async function POST(request: Request) {
 
   const device = /mobile|android|iphone|ipad/i.test(agent) ? "mobile" : "pc";
   const session = await getSession();
+  let kind: "guest" | "member" | "admin" | "supervisor" = "guest";
+  if (session?.role === "supervisor") {
+    kind = "supervisor";
+  } else if (session?.role === "admin") {
+    kind = "admin";
+  } else {
+    const member = await getMemberSession();
+    if (member) kind = "member";
+  }
 
   try {
     await recordPageView({
       path,
       locale: locale as "ko" | "en" | "zh",
       device,
-      kind: session ? "staff" : "guest",
+      kind,
     });
   } catch {
     return Response.json({ ok: false });

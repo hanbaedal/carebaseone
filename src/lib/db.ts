@@ -161,11 +161,13 @@ export type ContentDoc = {
   updatedBy: string;
 };
 
+export type PageViewKind = "guest" | "member" | "admin" | "supervisor" | "staff";
+
 export type PageViewDoc = {
   path: string;
   locale: "ko" | "en" | "zh";
   device: "pc" | "mobile";
-  kind: "guest" | "staff";
+  kind: PageViewKind;
   createdAt: Date;
   createdAtKst?: string;
 };
