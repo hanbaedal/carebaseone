@@ -4,7 +4,7 @@ import { CmsLayoutGate } from "@/components/admin/CmsLayoutGate";
 import { LOGIN_PATH } from "@/lib/login-path";
 import { getCmsMessages } from "@/lib/content";
 import { getApprovedMember } from "@/lib/member-session";
-import { getSession, clearSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { getSiteBrand } from "@/lib/site-brand";
 import { mongoConnectHint } from "@/lib/mongo-error-hint";
 import { findUser } from "@/lib/users";
@@ -40,8 +40,8 @@ export default async function ConsoleLayout({
     );
   }
   if (!user || user.disabled) {
-    await clearSession();
-    redirect(LOGIN_PATH);
+    // 쿠키 삭제는 Server Component에서 불가 → Route Handler에서 세션을 지우고 로그인으로 보냅니다.
+    redirect("/api/admin/session-expire");
   }
 
   const brand = await getSiteBrand();

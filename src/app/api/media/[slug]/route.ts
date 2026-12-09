@@ -15,6 +15,11 @@ export const dynamic = "force-dynamic";
 
 const BUCKET = "archiveFiles";
 
+/** 공개 게시(published) + 일반 공개(audience=public) 파일만 CDN·브라우저 캐시 허용 */
+const PUBLIC_CACHE = "public, max-age=3600";
+/** 회원 전용·비공개(스태프 미리보기) 파일은 어떤 캐시에도 남기지 않음 */
+const PRIVATE_CACHE = "private, no-store";
+
 function parseRange(rangeHeader: string | null, size: number) {
   if (!rangeHeader?.startsWith("bytes=") || size <= 0) return null;
   const part = rangeHeader.replace(/^bytes=/, "").split(",")[0]?.trim();
@@ -38,6 +43,7 @@ function toWebResponse(
   mime: string,
   fileName: string,
   status: number,
+  cacheControl: string,
   extra: Record<string, string> = {},
 ) {
   const web = Readable.toWeb(stream as Readable);
@@ -47,7 +53,7 @@ function toWebResponse(
     headers: {
       "Content-Type": mime || "application/octet-stream",
       "Content-Disposition": `inline; filename*=UTF-8''${encoded}`,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": cacheControl,
       "Accept-Ranges": "bytes",
       ...extra,
     },
@@ -69,6 +75,7 @@ async function streamGridFs(
   fileName: string,
   knownSize: number | undefined,
   rangeHeader: string | null,
+  cacheControl: string,
 ) {
   if (!ObjectId.isValid(gridFsId)) {
     return NextResponse.json({ error: "invalid file id" }, { status: 404 });
@@ -78,7 +85,7 @@ async function streamGridFs(
   const size = (typeof knownSize === "number" && knownSize > 0 ? knownSize : null) ?? (await gridFsFileLength(gridFsId));
   if (size == null) {
     const stream = bucket.openDownloadStream(new ObjectId(gridFsId));
-    return toWebResponse(stream, mime, fileName, 200);
+    return toWebResponse(stream, mime, fileName, 200, cacheControl);
   }
 
   const range = parseRange(rangeHeader, size);
@@ -89,7 +96,7 @@ async function streamGridFs(
         start: range.start,
         end: range.end + 1,
       });
-      return toWebResponse(stream, mime, fileName, 206, {
+      return toWebResponse(stream, mime, fileName, 206, cacheControl, {
         "Content-Range": `bytes ${range.start}-${range.end}/${size}`,
         "Content-Length": String(range.length),
       });
@@ -99,22 +106,28 @@ async function streamGridFs(
   }
 
   const stream = bucket.openDownloadStream(new ObjectId(gridFsId));
-  return toWebResponse(stream, mime, fileName, 200, {
+  return toWebResponse(stream, mime, fileName, 200, cacheControl, {
     "Content-Length": String(size),
   });
 }
 
-function streamDisk(diskPath: string, mime: string, fileName: string, rangeHeader: string | null) {
+function streamDisk(
+  diskPath: string,
+  mime: string,
+  fileName: string,
+  rangeHeader: string | null,
+  cacheControl: string,
+) {
   const size = fs.statSync(diskPath).size;
   const range = parseRange(rangeHeader, size);
   if (range) {
     const stream = createReadStream(diskPath, { start: range.start, end: range.end });
-    return toWebResponse(stream, mime, fileName, 206, {
+    return toWebResponse(stream, mime, fileName, 206, cacheControl, {
       "Content-Range": `bytes ${range.start}-${range.end}/${size}`,
       "Content-Length": String(range.length),
     });
   }
-  return toWebResponse(createReadStream(diskPath), mime, fileName, 200, {
+  return toWebResponse(createReadStream(diskPath), mime, fileName, 200, cacheControl, {
     "Content-Length": String(size),
   });
 }
@@ -149,22 +162,24 @@ export async function GET(
 
     const rangeHeader = request.headers.get("range");
     const mime = doc.mime || "application/octet-stream";
+    const isPublicAsset = doc.published && doc.audience === "public";
+    const cacheControl = isPublicAsset ? PUBLIC_CACHE : PRIVATE_CACHE;
 
     // GridFS first for uploads — Render 등에서 public/media 미러는 인스턴스마다 없을 수 있음
     if (doc.storage === "gridfs" && doc.gridFsId) {
-      return await streamGridFs(doc.gridFsId, mime, doc.fileName, doc.size, rangeHeader);
+      return await streamGridFs(doc.gridFsId, mime, doc.fileName, doc.size, rangeHeader, cacheControl);
     }
 
     const disk = resolveMediaDiskPath(slug, doc.fileName);
     if (disk) {
-      return streamDisk(disk, mime, doc.fileName, rangeHeader);
+      return streamDisk(disk, mime, doc.fileName, rangeHeader, cacheControl);
     }
 
     const publicHint = galleryPublicPathFromDoc(doc.tags, doc.fileName);
     if (publicHint.startsWith("/images/")) {
       const publicDisk = path.join(process.cwd(), "public", publicHint.replace(/^\//, ""));
       if (fs.existsSync(publicDisk)) {
-        return streamDisk(publicDisk, mime, doc.fileName, rangeHeader);
+        return streamDisk(publicDisk, mime, doc.fileName, rangeHeader, cacheControl);
       }
     }
 
