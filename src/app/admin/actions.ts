@@ -64,10 +64,9 @@ export async function login(
       if (existing.disabled) {
         return { error: "비활성화된 계정입니다. 슈퍼바이저에게 문의해 주세요." };
       }
-      return {
-        error:
-          "비밀번호가 맞지 않습니다. 입력값이 Compass users.passwordPlain 과 같으면 한 번 더 시도해 주세요(해시 자동 복구).",
-      };
+        return {
+          error: "비밀번호가 맞지 않습니다. 비밀번호를 다시 확인해 주세요.",
+        };
     }
     await recordActivity({
       username: user.username,

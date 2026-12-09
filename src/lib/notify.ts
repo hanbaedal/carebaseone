@@ -46,3 +46,18 @@ export async function sendPhoneVerificationCode(input: { phone: string; code: st
     message: `[CAREBASE] 인증번호 ${input.code}`,
   });
 }
+
+export async function sendInquiryReceivedNotice(input: {
+  audience: string;
+  name: string;
+  email: string;
+  organization?: string;
+}) {
+  const org = input.organization ? ` (${input.organization})` : "";
+  const summary = `[CAREBASE 문의] ${input.audience} · ${input.name}${org} <${input.email}>`;
+  console.info("[CAREBASE inquiry-notify]", summary);
+  await sendSmsSlot({
+    phone: adminPhone,
+    message: summary.slice(0, 88),
+  });
+}

@@ -10,16 +10,22 @@ import {
 } from "@/lib/db";
 import { sendMemberApprovedEmail } from "@/lib/notify";
 
-export type MemberPublic = Omit<MemberDoc, "passwordHash">;
+export type MemberPublic = Omit<MemberDoc, "passwordHash" | "passwordPlain">;
 
 const usernameRe = /^[a-zA-Z0-9._-]{4,24}$/;
+
+function toMemberPublic(doc: MemberDoc): MemberPublic {
+  const { passwordHash, passwordPlain, ...rest } = doc;
+  void passwordHash;
+  void passwordPlain;
+  return rest;
+}
 
 export async function findMemberByUsername(username: string) {
   await ensureIndexes();
   const doc = await (await members()).findOne({ username });
   if (!doc) return null;
-  const { passwordHash: _, ...rest } = doc;
-  return rest as MemberPublic;
+  return toMemberPublic(doc);
 }
 
 /** 회원 아이디 중복: members 컬렉션 + 운영자(users) 아이디와 충돌 여부 */
@@ -39,8 +45,7 @@ export async function findMemberByOAuth(
   await ensureIndexes();
   const doc = await (await members()).findOne({ signupChannel: channel, oauthId });
   if (!doc) return null;
-  const { passwordHash: _, ...rest } = doc;
-  return rest as MemberPublic;
+  return toMemberPublic(doc);
 }
 
 export async function registerMember(input: {
@@ -69,7 +74,6 @@ export async function registerMember(input: {
   await col.insertOne({
     username,
     passwordHash: await hashPassword(input.password),
-    passwordPlain: input.password,
     name: input.name.trim(),
     email: input.email.trim(),
     phone: input.phone.trim(),
@@ -97,15 +101,14 @@ export async function authenticateMember(username: string, password: string) {
   }
   const ok = await verifyPassword(password, doc.passwordHash);
   if (!ok) return null;
-  const { passwordHash: _, ...rest } = doc;
-  return { member: rest as MemberPublic };
+  return { member: toMemberPublic(doc) };
 }
 
 export async function listMembers(filter?: { status?: MemberStatus }) {
   await ensureIndexes();
   const query = filter?.status ? { status: filter.status } : {};
   return (await members())
-    .find(query, { projection: { passwordHash: 0 } })
+    .find(query, { projection: { passwordHash: 0, passwordPlain: 0 } })
     .sort({ createdAt: -1 })
     .toArray();
 }
@@ -171,9 +174,11 @@ export async function updateMemberProfile(
   if (input.password) {
     if (input.password.length < 8) return "비밀번호는 8자 이상이어야 합니다.";
     update.passwordHash = await hashPassword(input.password);
-    update.passwordPlain = input.password;
   }
-  await col.updateOne({ username }, { $set: update });
+  await col.updateOne(
+    { username },
+    { $set: update, ...(input.password ? { $unset: { passwordPlain: "" } } : {}) },
+  );
   return null;
 }
 

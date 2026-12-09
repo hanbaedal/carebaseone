@@ -60,9 +60,18 @@ export default async function AdminMembersPage({
         </div>
       </section>
       <section>
-        <h2 className="text-xs font-semibold">전체 회원</h2>
+        <h2 className="text-xs font-semibold">전체 회원 ({all.length})</h2>
         <div className="mt-2 overflow-x-auto border border-ink/10 bg-white text-xs">
-          <table className="w-full min-w-[40rem]">
+          <table className="w-full min-w-[44rem]">
+            <thead>
+              <tr className="text-ink/50">
+                <th className="px-2 py-2 text-left font-normal">아이디</th>
+                <th className="px-2 py-2 text-left font-normal">상태</th>
+                <th className="px-2 py-2 text-left font-normal">등급</th>
+                <th className="px-2 py-2 text-left font-normal">이름</th>
+                <th className="px-2 py-2 text-left font-normal">관리</th>
+              </tr>
+            </thead>
             <tbody>
               {all.map((m) => (
                 <tr key={m.username} className="border-t border-ink/10">
@@ -70,6 +79,31 @@ export default async function AdminMembersPage({
                   <td className="px-2 py-2">{m.status}</td>
                   <td className="px-2 py-2">{m.tier}</td>
                   <td className="px-2 py-2">{m.name}</td>
+                  <td className="px-2 py-2">
+                    <form action={manageMember} className="flex flex-wrap items-center gap-1.5">
+                      <input type="hidden" name="username" value={m.username} />
+                      <select name="tier" defaultValue={m.tier || "general"} className="border border-ink/15 px-1 py-0.5">
+                        {tiers.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                      <button name="intent" value="approve" className="text-forest">
+                        {m.status === "approved" ? "등급변경" : "승인"}
+                      </button>
+                      {m.status !== "held" ? (
+                        <button name="intent" value="hold" className="text-ink/60">
+                          보류
+                        </button>
+                      ) : null}
+                      {m.status !== "deleted" ? (
+                        <button name="intent" value="delete" className="text-red-800">
+                          삭제
+                        </button>
+                      ) : null}
+                    </form>
+                  </td>
                 </tr>
               ))}
             </tbody>

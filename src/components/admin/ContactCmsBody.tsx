@@ -4,6 +4,34 @@ import { useState } from "react";
 import { cmsPreviewText, cmsSlotRing } from "@/components/admin/cms-slot";
 import { cmsTypoInlineStyle } from "@/lib/cms-typography-styles";
 
+function SlotLabel({
+  path,
+  empty,
+  className = "",
+  values,
+  activeSlot,
+  onSelectSlot,
+}: {
+  path: string;
+  empty: string;
+  className?: string;
+  values: Record<string, string>;
+  activeSlot: string | null;
+  onSelectSlot: (path: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectSlot(path)}
+      className={`border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === path)} ${className}`}
+    >
+      <span style={cmsTypoInlineStyle(path, values)}>
+        {cmsPreviewText(values[path] ?? "", empty)}
+      </span>
+    </button>
+  );
+}
+
 /**
  * 공개 /contact 문의 폼과 동일한 레이아웃 — 라벨·버튼 문구 클릭 시 CMS 슬롯 편집.
  */
@@ -18,34 +46,19 @@ export function ContactCmsBody({
 }) {
   const [audience, setAudience] = useState<"consumer" | "partner">("consumer");
 
-  function SlotLabel({
-    path,
-    empty,
-    className = "",
-  }: {
-    path: string;
-    empty: string;
-    className?: string;
-  }) {
-    return (
-      <button
-        type="button"
-        onClick={() => onSelectSlot(path)}
-        className={`border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === path)} ${className}`}
-      >
-        <span style={cmsTypoInlineStyle(path, values)}>
-          {cmsPreviewText(values[path] ?? "", empty)}
-        </span>
-      </button>
-    );
-  }
-
   return (
     <section className="mx-auto max-w-xl px-guest-gutter py-20">
       <div className="grid gap-5">
         <fieldset className="grid gap-3">
           <legend>
-            <SlotLabel path="contact.audience" empty="문의 유형" className="text-[11px] tracking-[0.18em] text-ink/55" />
+            <SlotLabel
+              path="contact.audience"
+              empty="문의 유형"
+              className="text-[11px] tracking-[0.18em] text-ink/55"
+              values={values}
+              activeSlot={activeSlot}
+              onSelectSlot={onSelectSlot}
+            />
           </legend>
           <div className="flex flex-wrap gap-3">
             {(
@@ -84,14 +97,26 @@ export function ContactCmsBody({
           ] as const
         ).map((field) => (
           <div key={field.path} className="grid gap-2 text-sm">
-            <SlotLabel path={field.path} empty={field.empty} />
+            <SlotLabel
+              path={field.path}
+              empty={field.empty}
+              values={values}
+              activeSlot={activeSlot}
+              onSelectSlot={onSelectSlot}
+            />
             <span className="block min-h-[2.5rem] border border-ink/15 bg-white px-3 py-2" />
           </div>
         ))}
 
         {audience === "partner" ? (
           <div className="grid gap-2 text-sm">
-            <SlotLabel path="contact.partnerType" empty="관심 분야" />
+            <SlotLabel
+              path="contact.partnerType"
+              empty="관심 분야"
+              values={values}
+              activeSlot={activeSlot}
+              onSelectSlot={onSelectSlot}
+            />
             <div className="flex flex-wrap gap-2 border border-ink/15 bg-white px-3 py-2">
               {(
                 [
@@ -107,6 +132,9 @@ export function ContactCmsBody({
                   path={opt.path}
                   empty={opt.empty}
                   className="text-sm text-ink/70"
+                  values={values}
+                  activeSlot={activeSlot}
+                  onSelectSlot={onSelectSlot}
                 />
               ))}
             </div>
@@ -114,7 +142,13 @@ export function ContactCmsBody({
         ) : null}
 
         <div className="grid gap-2 text-sm">
-          <SlotLabel path="contact.message" empty="메시지" />
+          <SlotLabel
+            path="contact.message"
+            empty="메시지"
+            values={values}
+            activeSlot={activeSlot}
+            onSelectSlot={onSelectSlot}
+          />
           <span className="block min-h-[9rem] border border-ink/15 bg-white px-3 py-2" />
         </div>
 

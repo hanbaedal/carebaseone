@@ -56,10 +56,9 @@ export async function loginMember(
     if (!result) {
       const member = await findMemberByUsername(username);
       if (member && member.status === "approved") {
-        return {
-          error:
-            "비밀번호가 맞지 않습니다. 가입 시 설정한 비밀번호를 그대로 입력해 주세요. Compass members.passwordPlain 과 비교할 수 있습니다.",
-        };
+          return {
+            error: "비밀번호가 맞지 않습니다. 가입 시 설정한 비밀번호를 다시 확인해 주세요.",
+          };
       }
       if (member && member.status !== "approved") {
         return { error: "관리자 승인 대기 중입니다." };

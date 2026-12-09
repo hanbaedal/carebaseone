@@ -61,6 +61,7 @@ export default async function AdminNoticesPage({
                   <td className="px-2 py-2">
                     <form action={removePost}>
                       <input type="hidden" name="slug" value={post.slug} />
+                      <input type="hidden" name="type" value="notice" />
                       <button type="submit" className="text-red-800">
                         삭제
                       </button>

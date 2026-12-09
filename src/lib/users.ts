@@ -43,7 +43,6 @@ export async function bootstrapStaffIfEmpty() {
     await collection.insertOne({
       username,
       passwordHash: await hashPassword(password),
-      passwordPlain: password,
       seedSyncedAt: synced,
       seedSyncedAtKst: formatKoreaDateTimeStorage(synced),
       role,
@@ -68,7 +67,7 @@ export async function findUser(username: string): Promise<StaffRecord | null> {
   return record;
 }
 
-/** 로그인: passwordHash 검증. Compass에서 passwordPlain만 맞고 해시가 어긋난 경우 1회 재해시 */
+/** 로그인: passwordHash 검증. 과거 passwordPlain만 있던 계정은 1회 재해시 후 평문 제거 */
 export async function authenticate(username: string, password: string) {
   const user = await findUser(username);
   if (!user || user.disabled) return null;
@@ -84,10 +83,10 @@ export async function authenticate(username: string, password: string) {
   const uname = user.username;
 
   if (stored?.startsWith("scrypt$")) {
-    if (await verifyPassword(plain, stored)) return user;
-    if (user.passwordPlain === plain) {
-      const passwordHash = await hashPassword(plain);
-      await collection.updateOne({ username: uname }, { $set: { passwordHash, passwordPlain: plain } });
+    if (await verifyPassword(plain, stored)) {
+      if (user.passwordPlain !== undefined) {
+        await collection.updateOne({ username: uname }, { $unset: { passwordPlain: "" } });
+      }
       return user;
     }
     return null;
@@ -95,7 +94,10 @@ export async function authenticate(username: string, password: string) {
 
   if (user.passwordPlain === plain) {
     const passwordHash = await hashPassword(plain);
-    await collection.updateOne({ username: uname }, { $set: { passwordHash, passwordPlain: plain } });
+    await collection.updateOne(
+      { username: uname },
+      { $set: { passwordHash }, $unset: { passwordPlain: "" } },
+    );
     return user;
   }
 
@@ -135,7 +137,6 @@ export async function createAdmin(input: {
   await collection.insertOne({
     username,
     passwordHash: await hashPassword(input.password),
-    passwordPlain: input.password,
     role: "admin",
     disabled: false,
     ...mongoCreated(),
@@ -165,10 +166,12 @@ export async function updateAdmin(input: {
   if (input.password) {
     if (input.password.length < 8) return "비밀번호는 8자 이상이어야 합니다.";
     update.passwordHash = await hashPassword(input.password);
-    update.passwordPlain = input.password;
   }
   if (Object.keys(update).length === 0) return null;
-  await collection.updateOne({ username: user.username }, { $set: update });
+  await collection.updateOne(
+    { username: user.username },
+    { $set: update, $unset: { passwordPlain: "" } },
+  );
   await recordActivity({
     username: input.actor,
     role: "supervisor",
@@ -198,8 +201,8 @@ export async function updateStaffSelfPassword(input: {
     {
       $set: {
         passwordHash: await hashPassword(input.password),
-        passwordPlain: input.password,
       },
+      $unset: { passwordPlain: "" },
     },
   );
   await recordActivity({

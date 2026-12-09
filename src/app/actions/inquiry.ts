@@ -3,6 +3,7 @@
 import type { InquiryDoc } from "@/lib/db";
 import { mongoCreated } from "@/lib/korea-time";
 import { getCollection } from "@/lib/mongodb";
+import { sendInquiryReceivedNotice } from "@/lib/notify";
 
 export type InquiryState = {
   ok: boolean;
@@ -40,6 +41,13 @@ export async function submitInquiry(
     console.error("[CAREBASE inquiry]", error);
     return { ok: false, message: "error" };
   }
+
+  void sendInquiryReceivedNotice({
+    audience: inquiry.audience,
+    name: inquiry.name,
+    email: inquiry.email,
+    organization: inquiry.organization,
+  }).catch((err) => console.error("[CAREBASE inquiry-notify]", err));
 
   return { ok: true };
 }

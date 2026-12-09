@@ -34,8 +34,8 @@ export async function NoticePostsTable({
         </thead>
         <tbody>
           {items.map((item, index) => {
-            const title = item.title[loc] ?? item.title.ko;
-            const body = item.body[loc] ?? item.body.ko;
+            const title = item.title[loc]?.trim() || item.title.ko;
+            const body = item.body[loc]?.trim() || item.body.ko;
             const excerpt = noticeExcerpt(body);
             const displayNo = items.length - index;
 

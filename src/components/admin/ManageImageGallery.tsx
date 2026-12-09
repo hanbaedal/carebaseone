@@ -35,6 +35,52 @@ function matchesFilter(item: AdminGalleryItem, filter: GalleryFilter) {
   return !item.publicGallery && !item.cmsBackground;
 }
 
+function ProductLineToggles({
+  items,
+  value,
+  onChange,
+  disabled,
+}: {
+  items: AdminGalleryItem[];
+  value: MediaProductLines;
+  onChange: (next: MediaProductLines) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[11px] font-medium text-brand-ink/80">
+        제품 페이지 ({`한 줄 ${PRODUCT_LINE_GRID_COLUMNS}개`} 표시 · 체크된 사진 전부)
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {PRODUCT_LINE_CATEGORIES.map((key) => {
+          const used = items.filter((row) => row.published && row.productLines[key]).length;
+          return (
+            <label
+              key={key}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] ${
+                value[key] ? "border-brand bg-brand/10 text-brand" : "border-ink/15 bg-white text-brand-ink/80"
+              } ${disabled ? "opacity-60" : ""}`}
+            >
+              <input
+                type="checkbox"
+                className="size-3.5"
+                disabled={disabled}
+                checked={value[key]}
+                onChange={(e) => onChange({ ...value, [key]: e.target.checked })}
+              />
+              {PRODUCT_LINE_LABELS[key]}
+              <span className="text-[10px] text-ink/45">{used}장</span>
+            </label>
+          );
+        })}
+      </div>
+      <p className="text-[10px] leading-relaxed text-ink/50">
+        「게시」와 라인 체크가 모두 켜진 사진이 해당 제품 페이지에 모두 나옵니다.
+      </p>
+    </div>
+  );
+}
+
 export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] }) {
   const [items, setItems] = useState(initial);
   const [title, setTitle] = useState("");
@@ -174,54 +220,6 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
     setItems((rows) => rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
   }
 
-  function productLineUsage(category: (typeof PRODUCT_LINE_CATEGORIES)[number]) {
-    return items.filter((row) => row.published && row.productLines[category]).length;
-  }
-
-  function ProductLineToggles({
-    value,
-    onChange,
-    disabled,
-  }: {
-    value: MediaProductLines;
-    onChange: (next: MediaProductLines) => void;
-    disabled?: boolean;
-  }) {
-    return (
-      <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-brand-ink/80">
-          제품 페이지 ({`한 줄 ${PRODUCT_LINE_GRID_COLUMNS}개`} 표시 · 체크된 사진 전부)
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {PRODUCT_LINE_CATEGORIES.map((key) => {
-            const used = productLineUsage(key);
-            return (
-              <label
-                key={key}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] ${
-                  value[key] ? "border-brand bg-brand/10 text-brand" : "border-ink/15 bg-white text-brand-ink/80"
-                } ${disabled ? "opacity-60" : ""}`}
-              >
-                <input
-                  type="checkbox"
-                  className="size-3.5"
-                  disabled={disabled}
-                  checked={value[key]}
-                  onChange={(e) => onChange({ ...value, [key]: e.target.checked })}
-                />
-                {PRODUCT_LINE_LABELS[key]}
-                <span className="text-[10px] text-ink/45">{used}장</span>
-              </label>
-            );
-          })}
-        </div>
-        <p className="text-[10px] leading-relaxed text-ink/50">
-          「게시」와 라인 체크가 모두 켜진 사진이 해당 제품 페이지에 모두 나옵니다.
-        </p>
-      </div>
-    );
-  }
-
   const visible = items.filter((item) => matchesFilter(item, filter));
   const total = visible.length;
   const safeIndex = total ? Math.min(viewIndex, total - 1) : 0;
@@ -321,6 +319,7 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
           </label>
         </div>
         <ProductLineToggles
+          items={items}
           value={item.productLines}
           onChange={(productLines) => patchItem(item.id, { productLines })}
           disabled={busy}
@@ -391,6 +390,7 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
             onChange={(e) => setDescription(e.target.value)}
           />
           <ProductLineToggles
+            items={items}
             value={uploadProductLines}
             onChange={setUploadProductLines}
             disabled={busy}
