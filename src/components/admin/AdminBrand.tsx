@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function AdminBrand({
   siteName,
@@ -8,7 +9,7 @@ export function AdminBrand({
   tagline?: string;
 }) {
   return (
-    <a
+    <Link
       href="/ko"
       className="inline-flex max-w-[min(100%,14rem)] shrink-0 items-center gap-2.5"
     >
@@ -31,6 +32,6 @@ export function AdminBrand({
           </span>
         ) : null}
       </span>
-    </a>
+    </Link>
   );
 }

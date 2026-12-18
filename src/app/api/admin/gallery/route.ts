@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { listAdminGalleryItems, newGalleryUploadSlug } from "@/lib/admin-gallery";
-import { requireStaffRole } from "@/lib/admin-access";
+import { getActiveStaff } from "@/lib/admin-access";
 import { ensureIndexes, media } from "@/lib/db";
 import { isAcceptedGalleryUpload, isAcceptedVideoUpload } from "@/lib/image-upload";
 import { mongoUpdated } from "@/lib/korea-time";
@@ -13,16 +13,11 @@ import {
   resolveProductLines,
   type MediaProductLines,
 } from "@/lib/media-product-lines";
-import { getSession } from "@/lib/session";
 
 export const maxDuration = 120;
 
 async function requireStaff() {
-  const session = await getSession();
-  if (!requireStaffRole(session)) {
-    return null;
-  }
-  return session;
+  return getActiveStaff();
 }
 
 function productLinesFromForm(form: FormData): MediaProductLines {

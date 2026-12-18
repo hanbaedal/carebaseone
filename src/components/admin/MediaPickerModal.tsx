@@ -1,6 +1,7 @@
 "use client";
 
 import { GalleryThumbImage } from "@/components/admin/GalleryThumbImage";
+import Link from "next/link";
 
 export type CmsMediaOption = {
   slug: string;
@@ -86,17 +87,17 @@ export function MediaPickerModal({
         ) : (
           <p className="px-4 py-8 text-center text-[12px] text-ink/50">
             등록된 갤러리 이미지가 없습니다.{" "}
-            <a href="/admin/gallery" className="text-brand hover:underline">
+            <Link href="/admin/gallery" className="text-brand hover:underline">
               이미지 갤러리
-            </a>
+            </Link>
             에서 이미지를 업로드해 주세요.
           </p>
         )}
         <div className="border-t border-ink/10 px-4 py-3 text-[11px] text-ink/50">
           새 이미지는{" "}
-          <a href="/admin/gallery" className="text-brand hover:underline">
+          <Link href="/admin/gallery" className="text-brand hover:underline">
             배경 이미지 갤러리
-          </a>
+          </Link>
           에서 올리고 「CMS 배경」을 체크하면 여기에도 나타납니다.
         </div>
       </div>

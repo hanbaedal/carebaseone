@@ -3,6 +3,7 @@
 import { logout } from "@/app/admin/actions";
 import { AdminBrand } from "@/components/admin/AdminBrand";
 import type { Role } from "@/lib/session";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function AdminTopBar({
@@ -29,9 +30,9 @@ export function AdminTopBar({
         <p className="ml-auto hidden text-[11px] text-ink/50 sm:block">
           {username} · {role === "supervisor" ? "슈퍼바이저" : "관리자"}
         </p>
-        <a href="/ko/sitemap" className="text-[11px] text-brand hover:underline">
+        <Link href="/ko/sitemap" className="text-[11px] text-brand hover:underline">
           사이트맵
-        </a>
+        </Link>
         <form action={logout}>
           <button type="submit" className="text-[11px] text-ink/60">
             로그아웃

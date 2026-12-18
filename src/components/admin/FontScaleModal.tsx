@@ -3,8 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { HOME_SCALE_STEPS } from "@/lib/home-hero";
 
-export function FontScaleModal({
-  open,
+export function FontScaleModal(props: {
+  open: boolean;
+  value: number;
+  onClose: () => void;
+  onSelect: (percent: number) => void;
+}) {
+  if (!props.open) return null;
+  return <FontScaleDialog key={props.value} {...props} />;
+}
+
+function FontScaleDialog({
   value,
   onClose,
   onSelect,
@@ -28,19 +37,11 @@ export function FontScaleModal({
   };
 
   useEffect(() => {
-    if (!open) return;
-    const idx = HOME_SCALE_STEPS.findIndex((s) => s === value);
-    setFocus(idx >= 0 ? idx : 10);
-  }, [open, value]);
-
-  useEffect(() => {
-    if (!open) return;
     const item = listRef.current?.children[focusIndex] as HTMLElement | undefined;
     item?.scrollIntoView({ block: "nearest" });
-  }, [focusIndex, open]);
+  }, [focusIndex]);
 
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowUp") {
@@ -59,9 +60,7 @@ export function FontScaleModal({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, onSelect]);
-
-  if (!open) return null;
+  }, [onClose, onSelect]);
 
   return (
     <div

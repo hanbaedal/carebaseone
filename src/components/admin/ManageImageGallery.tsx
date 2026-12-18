@@ -225,28 +225,15 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
   const safeIndex = total ? Math.min(viewIndex, total - 1) : 0;
   const current = total ? visible[safeIndex] : null;
 
-  useEffect(() => {
-    setViewIndex(0);
-    setStripStart(0);
-  }, [filter]);
-
-  useEffect(() => {
-    if (viewIndex >= total && total > 0) setViewIndex(total - 1);
-  }, [total, viewIndex]);
-
-  useEffect(() => {
-    setStripStart((start) => {
-      if (safeIndex < start || safeIndex >= start + STRIP_SIZE) {
-        return Math.floor(safeIndex / STRIP_SIZE) * STRIP_SIZE;
-      }
-      return start;
-    });
-  }, [safeIndex]);
+  const alignedStrip =
+    safeIndex < stripStart || safeIndex >= stripStart + STRIP_SIZE
+      ? Math.floor(safeIndex / STRIP_SIZE) * STRIP_SIZE
+      : stripStart;
 
   const maxStripStart = total > STRIP_SIZE ? total - STRIP_SIZE : 0;
-  const stripItems = visible.slice(stripStart, stripStart + STRIP_SIZE);
-  const canStripPrev = stripStart > 0;
-  const canStripNext = stripStart < maxStripStart;
+  const stripItems = visible.slice(alignedStrip, alignedStrip + STRIP_SIZE);
+  const canStripPrev = alignedStrip > 0;
+  const canStripNext = alignedStrip < maxStripStart;
 
   function openModalAt(index: number) {
     setViewIndex(index);
@@ -340,7 +327,11 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
             className={`h-7 rounded border px-2.5 text-xs ${
               filter === tag ? "border-brand bg-brand text-cream" : "border-ink/15 bg-white text-brand-ink hover:bg-ink/5"
             }`}
-            onClick={() => setFilter(tag)}
+            onClick={() => {
+              setFilter(tag);
+              setViewIndex(0);
+              setStripStart(0);
+            }}
           >
             {tag}
           </button>
@@ -457,7 +448,7 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
               <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-line bg-cream/40 p-2">
                 <div className="relative grid grid-cols-5 gap-2">
                   {stripItems.map((item, i) => {
-                    const itemIndex = stripStart + i;
+                    const itemIndex = alignedStrip + i;
                     const selected = itemIndex === safeIndex;
                     return (
                       <button
@@ -490,7 +481,7 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
                       className="absolute left-2 top-1/2 z-[1] flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-lg text-white shadow-md disabled:opacity-30"
                       aria-label="이전 5장"
                       disabled={!canStripPrev}
-                      onClick={() => setStripStart((s) => Math.max(0, s - STRIP_SIZE))}
+                      onClick={() => setStripStart(Math.max(0, alignedStrip - STRIP_SIZE))}
                     >
                       ‹
                     </button>
@@ -499,7 +490,7 @@ export function ManageImageGallery({ initial }: { initial: AdminGalleryItem[] })
                       className="absolute right-2 top-1/2 z-[1] flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-lg text-white shadow-md disabled:opacity-30"
                       aria-label="다음 5장"
                       disabled={!canStripNext}
-                      onClick={() => setStripStart((s) => Math.min(maxStripStart, s + STRIP_SIZE))}
+                      onClick={() => setStripStart(Math.min(maxStripStart, alignedStrip + STRIP_SIZE))}
                     >
                       ›
                     </button>

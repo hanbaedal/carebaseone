@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { HOME_TEXT_COLORS } from "@/lib/home-hero";
 import {
   PAGE_FOOTER_BG_DEFAULT,
@@ -21,15 +21,18 @@ export function FooterBgModal({
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
-  const [colorId, setColorId] = useState("white");
-  const [opacityKey, setOpacityKey] = useState<(typeof PAGE_FOOTER_OPACITIES)[number]["key"]>("100");
-
-  useEffect(() => {
-    if (!open) return;
-    const p = parseFooterBgParts(value || PAGE_FOOTER_BG_DEFAULT);
-    setColorId(p.colorId);
-    setOpacityKey(p.opacityKey);
-  }, [open, value]);
+  const parsed = parseFooterBgParts(value || PAGE_FOOTER_BG_DEFAULT);
+  const formKey = open ? `${parsed.colorId}:${parsed.opacityKey}` : "";
+  const [seenForm, setSeenForm] = useState(formKey);
+  const [colorId, setColorId] = useState(parsed.colorId);
+  const [opacityKey, setOpacityKey] = useState<(typeof PAGE_FOOTER_OPACITIES)[number]["key"]>(
+    parsed.opacityKey,
+  );
+  if (seenForm !== formKey) {
+    setSeenForm(formKey);
+    setColorId(parsed.colorId);
+    setOpacityKey(parsed.opacityKey);
+  }
 
   if (!open) return null;
 

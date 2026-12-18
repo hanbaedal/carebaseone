@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { NavMenuEditor } from "@/components/admin/NavMenuEditor";
 import { contentSections, getEditorFields } from "@/lib/content";
@@ -67,9 +68,9 @@ export default async function AdminContentPage({
     <div className="grid gap-3">
       <div>
         <p className="text-[10px] text-ink/45">
-          <a href="/admin/cms" className="text-brand hover:underline">
+          <Link href="/admin/cms" className="text-brand hover:underline">
             홈페이지관리
-          </a>{" "}
+          </Link>{" "}
           / {title}
         </p>
         <h1 className="text-sm font-semibold">{title} 수정</h1>

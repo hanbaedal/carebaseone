@@ -6,6 +6,7 @@ import {
   officeOnlineEmbedSrc,
   type MediaPreviewMode,
 } from "@/lib/media-preview-shared";
+import { siteUrl } from "@/lib/site";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 export type PatentPreviewItem = {
@@ -40,15 +41,10 @@ const cardEmbedClassName =
 
 /** 목록 카드 — 클릭 전 첫 화면 미리보기(다운로드 유발 원본 URL iframe 금지) */
 function CardFirstPagePreview({ item }: { item: PatentPreviewItem }) {
-  const [officeSrc, setOfficeSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (item.previewMode !== "office") {
-      setOfficeSrc(null);
-      return;
-    }
-    setOfficeSrc(officeOnlineEmbedSrc(mediaAbsoluteHref(item.href, window.location.origin)));
-  }, [item]);
+  const officeSrc =
+    item.previewMode === "office"
+      ? officeOnlineEmbedSrc(mediaAbsoluteHref(item.href, siteUrl))
+      : null;
 
   if (item.previewMode === "image") {
     return (
@@ -107,18 +103,18 @@ export function PatentMediaPreviewGrid({
   const [imageScale, setImageScale] = useState(100);
 
   const officeEmbedSrc = useMemo(() => {
-    if (!active || active.previewMode !== "office" || typeof window === "undefined") return null;
-    return officeOnlineEmbedSrc(mediaAbsoluteHref(active.href, window.location.origin));
+    if (!active || active.previewMode !== "office") return null;
+    return officeOnlineEmbedSrc(mediaAbsoluteHref(active.href, siteUrl));
   }, [active]);
 
   const close = useCallback(() => setActive(null), []);
 
-  useEffect(() => {
-    if (!active) return;
+  const openItem = useCallback((item: PatentPreviewItem) => {
+    setActive(item);
     setPdfPage(1);
     setPdfZoom("page-fit");
     setImageScale(100);
-  }, [active]);
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -145,7 +141,7 @@ export function PatentMediaPreviewGrid({
           <li key={item.slug}>
             <button
               type="button"
-              onClick={() => setActive(item)}
+              onClick={() => openItem(item)}
               className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-white text-left shadow-sm transition hover:border-brand/25 hover:shadow-md"
             >
               <span className="relative block aspect-[3/4] w-full overflow-hidden bg-brand-ink/[0.06]">

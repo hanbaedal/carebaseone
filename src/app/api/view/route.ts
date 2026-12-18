@@ -1,6 +1,6 @@
+import { getActiveStaff } from "@/lib/admin-access";
 import { recordPageView } from "@/lib/stats";
 import { getMemberSession } from "@/lib/member-session";
-import { getSession } from "@/lib/session";
 
 const locales = new Set(["ko", "en", "zh"]);
 
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   const device = /mobile|android|iphone|ipad/i.test(agent) ? "mobile" : "pc";
-  const session = await getSession();
+  const session = await getActiveStaff();
   let kind: "guest" | "member" | "admin" | "supervisor" = "guest";
   if (session?.role === "supervisor") {
     kind = "supervisor";

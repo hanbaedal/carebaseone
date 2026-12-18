@@ -198,12 +198,19 @@ export function CmsVisualEditor({
   }, [editorFields]);
 
   const [draft, setDraft] = useState(valueByPath);
-  useEffect(() => setDraft(valueByPath), [valueByPath]);
+  const [draftSource, setDraftSource] = useState(valueByPath);
+  if (draftSource !== valueByPath) {
+    setDraftSource(valueByPath);
+    setDraft(valueByPath);
+  }
 
-  useEffect(() => {
+  const navKey = `${page.key}\0${defaultPath}`;
+  const [seenNav, setSeenNav] = useState(navKey);
+  if (seenNav !== navKey) {
+    setSeenNav(navKey);
     setSlot(defaultPath);
     setPreviewPin(null);
-  }, [defaultPath, page.key]);
+  }
 
   useEffect(() => {
     if (!mediaOpen || mediaFetchStarted.current) return;
@@ -224,10 +231,10 @@ export function CmsVisualEditor({
       });
   }, [mediaOpen]);
 
-  useEffect(() => {
-    const textPath = resolveCmsTypoTextSlot(slot);
-    if (textPath && textPath !== slot) setSlot(textPath);
-  }, [slot]);
+  const textPath = resolveCmsTypoTextSlot(slot);
+  if (textPath && textPath !== slot) {
+    setSlot(textPath);
+  }
 
   const slotTitle = active
     ? `${fieldLabelFor(page, active.path)} \`${active.path.split(".").slice(-2).join(".")}\``

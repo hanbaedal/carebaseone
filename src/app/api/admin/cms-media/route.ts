@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireStaffRole } from "@/lib/admin-access";
+import { getActiveStaff } from "@/lib/admin-access";
 import { listCmsImageMediaOptions } from "@/lib/media-lib";
-import { getSession } from "@/lib/session";
 
 export async function GET() {
-  const session = await getSession();
-  if (!requireStaffRole(session)) {
+  const session = await getActiveStaff();
+  if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {

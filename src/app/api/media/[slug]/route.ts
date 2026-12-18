@@ -7,7 +7,7 @@ import { galleryPublicPathFromDoc } from "@/lib/cms-gallery-seed";
 import { getApprovedMember } from "@/lib/member-session";
 import { getDatabase } from "@/lib/mongodb";
 import { resolveMediaDiskPath } from "@/lib/media-storage";
-import { getSession } from "@/lib/session";
+import { getActiveStaff } from "@/lib/admin-access";
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 
@@ -148,7 +148,7 @@ export async function GET(
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
-    const staff = await getSession();
+    const staff = await getActiveStaff();
     if (!doc.published && !staff) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }

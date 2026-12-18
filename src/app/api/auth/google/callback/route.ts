@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { profileFromGoogleCode } from "@/lib/oauth-exchange";
 import { findMemberByOAuth, isUsernameTaken, registerMember } from "@/lib/members";
 import { setMemberSession } from "@/lib/member-session";
+import { consumeOAuthState } from "@/lib/oauth";
 import { siteUrl } from "@/lib/site";
 
 function redirect(path: string) {
@@ -13,8 +14,10 @@ export async function GET(request: Request) {
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
     return redirect("/ko/member/signup?oauth=missing");
   }
-  const code = new URL(request.url).searchParams.get("code");
-  if (!code) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const stateOk = await consumeOAuthState(url.searchParams.get("state"));
+  if (!code || !stateOk) {
     return redirect("/ko/login?oauth=error");
   }
 

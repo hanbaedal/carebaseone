@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export function HomepageOpsShell({
@@ -16,9 +17,9 @@ export function HomepageOpsShell({
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
       <p className="text-[10px] text-ink/45">
-        <a href="/admin/cms" className="text-brand hover:underline">
+        <Link href="/admin/cms" className="text-brand hover:underline">
           홈페이지 CMS
-        </a>
+        </Link>
         <span className="text-ink/35"> / </span>
         <span className="text-ink/55">{title}</span>
       </p>

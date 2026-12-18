@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { CmsLayoutGate } from "@/components/admin/CmsLayoutGate";
@@ -32,9 +33,9 @@ export default async function ConsoleLayout({
         <p className="text-[11px] leading-5 text-ink/55">{mongoConnectHint(message)}</p>
         <p className="text-[11px] text-ink/45">
           점검:{" "}
-          <a href="/api/health/db" className="text-brand underline">
+          <Link href="/api/health/db" className="text-brand underline">
             /api/health/db
-          </a>
+          </Link>
         </p>
       </main>
     );

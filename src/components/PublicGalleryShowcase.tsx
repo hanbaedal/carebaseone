@@ -33,27 +33,23 @@ export function PublicGalleryShowcase({
 }) {
   const [active, setActive] = useState(0);
   const total = items.length;
-  const current = items[active] ?? items[0];
+  const index = total === 0 ? 0 : Math.min(active, total - 1);
+  const current = items[index] ?? items[0];
 
   const thumbItems = useMemo(() => {
-    const start = Math.floor(active / THUMB_WINDOW) * THUMB_WINDOW;
+    const start = Math.floor(index / THUMB_WINDOW) * THUMB_WINDOW;
     return items.slice(start, start + THUMB_WINDOW).map((item, i) => ({
       item,
       index: start + i,
     }));
-  }, [items, active]);
+  }, [items, index]);
 
-  const numberBlockStart = Math.floor(active / NUMBER_BLOCK) * NUMBER_BLOCK;
+  const numberBlockStart = Math.floor(index / NUMBER_BLOCK) * NUMBER_BLOCK;
   const numberBlockEnd = Math.min(total, numberBlockStart + NUMBER_BLOCK);
   const numberButtons = useMemo(
     () => Array.from({ length: numberBlockEnd - numberBlockStart }, (_, i) => numberBlockStart + i),
     [numberBlockStart, numberBlockEnd],
   );
-
-  useEffect(() => {
-    if (total === 0) return;
-    setActive((i) => Math.min(i, total - 1));
-  }, [total]);
 
   const go = useCallback(
     (delta: number) => {
