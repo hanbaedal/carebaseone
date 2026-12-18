@@ -3,9 +3,17 @@
 import { useActionState, useState, useCallback } from "react";
 import { signupMember } from "@/app/[locale]/member/actions";
 
-export function MemberSignupForm() {
+export function MemberSignupForm({
+  defaultName = "",
+  defaultEmail = "",
+}: {
+  defaultName?: string;
+  defaultEmail?: string;
+}) {
   const [state, action, pending] = useActionState(signupMember, {});
   const [usernameHint, setUsernameHint] = useState<string | null>(null);
+  const [phoneMsg, setPhoneMsg] = useState<string | null>(null);
+  const [phoneBusy, setPhoneBusy] = useState(false);
 
   const checkUsername = useCallback(async (value: string) => {
     const username = value.trim();
@@ -26,7 +34,7 @@ export function MemberSignupForm() {
     <form action={action} className="grid gap-3">
       <label className="grid gap-1 text-sm">
         이름
-        <input name="name" required className="border border-line px-3 py-2" />
+        <input name="name" required defaultValue={defaultName} className="border border-line px-3 py-2" />
       </label>
       <label className="grid gap-1 text-sm">
         아이디
@@ -71,11 +79,43 @@ export function MemberSignupForm() {
       </label>
       <label className="grid gap-1 text-sm">
         이메일
-        <input name="email" type="email" required className="border border-line px-3 py-2" />
+        <input name="email" type="email" required defaultValue={defaultEmail} className="border border-line px-3 py-2" />
       </label>
+      <div className="grid gap-1 text-sm">
+        <label htmlFor="member-phone">전화번호</label>
+        <div className="flex gap-2">
+          <input id="member-phone" name="phone" required className="min-w-0 flex-1 border border-line px-3 py-2" placeholder="01000000000" />
+          <button
+            type="button"
+            disabled={phoneBusy}
+            className="shrink-0 rounded border border-line px-3 py-2 text-xs disabled:opacity-60"
+            onClick={async () => {
+              const phone = (document.getElementById("member-phone") as HTMLInputElement | null)?.value ?? "";
+              setPhoneBusy(true);
+              setPhoneMsg(null);
+              try {
+                const res = await fetch("/api/member/phone-code", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ phone }),
+                });
+                const data = (await res.json()) as { ok?: boolean; error?: string };
+                setPhoneMsg(data.ok ? "인증번호를 보냈습니다." : data.error || "인증번호를 보내지 못했습니다.");
+              } catch {
+                setPhoneMsg("인증번호를 보내지 못했습니다.");
+              } finally {
+                setPhoneBusy(false);
+              }
+            }}
+          >
+            {phoneBusy ? "발송 중…" : "인증번호"}
+          </button>
+        </div>
+        {phoneMsg ? <span className={phoneMsg.includes("보냈습니다") ? "text-brand" : "text-red-700"}>{phoneMsg}</span> : null}
+      </div>
       <label className="grid gap-1 text-sm">
-        전화번호
-        <input name="phone" required className="border border-line px-3 py-2" placeholder="01000000000" />
+        인증번호
+        <input name="phoneCode" required inputMode="numeric" className="border border-line px-3 py-2" placeholder="6자리" />
       </label>
       <label className="grid gap-1 text-sm">
         우편번호

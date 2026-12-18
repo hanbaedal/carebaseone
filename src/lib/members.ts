@@ -9,6 +9,7 @@ import {
   type MemberTier,
 } from "@/lib/db";
 import { sendMemberApprovedEmail } from "@/lib/notify";
+import { normalizePhone, phoneVariants } from "@/lib/phone-code";
 
 export type MemberPublic = Omit<MemberDoc, "passwordHash" | "passwordPlain">;
 
@@ -43,9 +44,64 @@ export async function findMemberByOAuth(
   oauthId: string,
 ) {
   await ensureIndexes();
-  const doc = await (await members()).findOne({ signupChannel: channel, oauthId });
+  const field = channel === "kakao" ? "kakaoId" : channel === "google" ? "googleId" : "";
+  const doc = await (await members()).findOne(
+    field
+      ? { $or: [{ [field]: oauthId }, { signupChannel: channel, oauthId }] }
+      : { signupChannel: channel, oauthId },
+  );
+  if (!doc || doc.status === "deleted") return null;
+  return toMemberPublic(doc);
+}
+
+export function memberChannelLabel(member: Pick<MemberPublic, "signupChannel" | "kakaoId" | "googleId">) {
+  const labels: string[] = [];
+  if (member.signupChannel === "local") labels.push("수기");
+  if (member.signupChannel === "kakao" || member.kakaoId) labels.push("카카오");
+  if (member.signupChannel === "google" || member.googleId) labels.push("구글");
+  return labels.length ? labels.join(" · ") : "수기";
+}
+
+export function existingMemberMessage(member: MemberPublic) {
+  const via =
+    member.signupChannel === "kakao" ? "카카오" : member.signupChannel === "google" ? "구글" : "수기";
+  if (member.status === "approved") {
+    return `이미 ${via}로 가입되어 있습니다. 해당 방법으로 로그인해 주세요.`;
+  }
+  if (member.status === "held") {
+    return `이미 ${via}로 가입되어 있으며, 가입이 보류된 상태입니다.`;
+  }
+  return `이미 ${via}로 가입되어 있습니다. 관리자 승인 후 로그인해 주세요.`;
+}
+
+export async function findMemberByPhone(phone: string) {
+  await ensureIndexes();
+  const doc = await (await members()).findOne({
+    phone: { $in: phoneVariants(phone) },
+    status: { $ne: "deleted" },
+  });
   if (!doc) return null;
   return toMemberPublic(doc);
+}
+
+export async function linkMemberOAuth(username: string, channel: "kakao" | "google", oauthId: string) {
+  await ensureIndexes();
+  const field = channel === "kakao" ? "kakaoId" : "googleId";
+  const doc = await (await members()).findOne({ username });
+  if (!doc) return;
+  await (await members()).updateOne(
+    { username },
+    { $set: { [field]: oauthId, ...(doc.oauthId ? {} : { oauthId }), ...mongoUpdated() } },
+  );
+}
+
+export async function refreshOAuthName(username: string, name: string) {
+  const next = name.trim();
+  if (!next || next === "카카오 회원") return;
+  await (await members()).updateOne(
+    { username, name: "카카오 회원" },
+    { $set: { name: next, ...mongoUpdated() } },
+  );
 }
 
 export async function registerMember(input: {
@@ -60,6 +116,9 @@ export async function registerMember(input: {
   note: string;
   signupChannel?: MemberDoc["signupChannel"];
   oauthId?: string;
+  kakaoId?: string;
+  googleId?: string;
+  phoneVerified?: boolean;
 }) {
   await ensureIndexes();
   const username = input.username.trim();
@@ -70,13 +129,15 @@ export async function registerMember(input: {
     return "비밀번호는 8자 이상이어야 합니다.";
   }
   if (await isUsernameTaken(username)) return "이미 사용 중인 아이디입니다.";
+  const phone = normalizePhone(input.phone);
+  if (await findMemberByPhone(phone)) return "이미 가입된 전화번호입니다.";
   const col = await members();
   await col.insertOne({
     username,
     passwordHash: await hashPassword(input.password),
     name: input.name.trim(),
     email: input.email.trim(),
-    phone: input.phone.trim(),
+    phone,
     zipcode: input.zipcode.trim(),
     address: input.address.trim(),
     addressDetail: input.addressDetail.trim(),
@@ -85,7 +146,9 @@ export async function registerMember(input: {
     tier: "general",
     signupChannel: input.signupChannel ?? "local",
     oauthId: input.oauthId,
-    phoneVerified: false,
+    ...(input.kakaoId ? { kakaoId: input.kakaoId } : {}),
+    ...(input.googleId ? { googleId: input.googleId } : {}),
+    phoneVerified: input.phoneVerified ?? false,
     ...mongoCreatedUpdated(),
   });
   return null;
@@ -106,7 +169,9 @@ export async function authenticateMember(username: string, password: string) {
 
 export async function listMembers(filter?: { status?: MemberStatus }) {
   await ensureIndexes();
-  const query = filter?.status ? { status: filter.status } : {};
+  const query = filter?.status
+    ? { status: filter.status }
+    : { status: { $ne: "deleted" as MemberStatus } };
   return (await members())
     .find(query, { projection: { passwordHash: 0, passwordPlain: 0 } })
     .sort({ createdAt: -1 })
@@ -183,5 +248,8 @@ export async function updateMemberProfile(
 }
 
 export async function deleteMember(username: string) {
-  return setMemberStatus({ username, status: "deleted", actor: "system" });
+  await ensureIndexes();
+  const result = await (await members()).deleteOne({ username });
+  if (result.deletedCount === 0) return "회원을 찾을 수 없습니다.";
+  return null;
 }

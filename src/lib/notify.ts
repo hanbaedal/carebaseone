@@ -26,11 +26,29 @@ export async function sendMemberApprovedEmail(input: {
 }
 
 export async function sendSmsSlot(input: { phone: string; message: string }) {
-  if (!process.env.SOLAPI_API_KEY) {
+  const apiKey = process.env.SOLAPI_API_KEY;
+  const apiSecret = process.env.SOLAPI_API_SECRET;
+  const from = process.env.SOLAPI_SENDER;
+  if (!apiKey || !apiSecret || !from) {
     console.info("[CAREBASE sms-slot]", adminPhone, input.phone, input.message.slice(0, 80));
     return;
   }
-  // 솔라피 연동 자리
+  const { createHmac, randomBytes } = await import("node:crypto");
+  const date = new Date().toISOString();
+  const salt = randomBytes(16).toString("hex");
+  const signature = createHmac("sha256", apiSecret).update(date + salt).digest("hex");
+  const res = await fetch("https://api.solapi.com/messages/v4/send", {
+    method: "POST",
+    headers: {
+      Authorization: `HMAC-SHA256 apiKey=${apiKey}, date=${date}, salt=${salt}, signature=${signature}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message: { to: input.phone, from, text: input.message } }),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`문자 발송에 실패했습니다. ${detail.slice(0, 180)}`);
+  }
 }
 
 export async function sendKakaoSlot(input: { phone: string; template: string }) {

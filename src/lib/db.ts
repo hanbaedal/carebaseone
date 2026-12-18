@@ -36,6 +36,10 @@ export type MemberDoc = {
   tier: MemberTier;
   signupChannel: MemberSignupChannel;
   oauthId?: string;
+  /** 이 회원에 연결된 카카오 계정 번호 */
+  kakaoId?: string;
+  /** 이 회원에 연결된 구글 계정 번호 */
+  googleId?: string;
   phoneVerified: boolean;
   createdAt: Date;
   createdAtKst?: string;
@@ -250,6 +254,9 @@ export async function ensureIndexes() {
     { signupChannel: 1, oauthId: 1 },
     { unique: true, sparse: true },
   );
+  await members.createIndex({ kakaoId: 1 }, { unique: true, sparse: true });
+  await members.createIndex({ googleId: 1 }, { unique: true, sparse: true });
+  await members.createIndex({ phone: 1 });
   await posts.createIndex({ slug: 1 }, { unique: true });
   await posts.createIndex({ type: 1, published: 1, createdAt: -1 });
   await media.createIndex({ slug: 1 }, { unique: true });

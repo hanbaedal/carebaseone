@@ -41,6 +41,7 @@ export function kakaoAuthorizeUrl(state: string) {
     client_id: client,
     redirect_uri: redirect,
     response_type: "code",
+    scope: "profile_nickname account_email",
     state,
   });
   return `https://kauth.kakao.com/oauth/authorize?${params.toString()}`;

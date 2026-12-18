@@ -1,4 +1,4 @@
-import { listMembers } from "@/lib/members";
+import { listMembers, memberChannelLabel } from "@/lib/members";
 import { manageMember } from "@/app/admin/ops-actions";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,7 @@ export default async function AdminMembersPage({
               {pending.map((m) => (
                 <tr key={m.username} className="border-t border-ink/10">
                   <td className="px-2 py-2">{m.username}</td>
+                  <td className="px-2 py-2">{memberChannelLabel(m)}</td>
                   <td className="px-2 py-2">{m.name}</td>
                   <td className="px-2 py-2">{m.phone}</td>
                   <td className="px-2 py-2">
@@ -69,6 +70,7 @@ export default async function AdminMembersPage({
                 <th className="px-2 py-2 text-left font-normal">상태</th>
                 <th className="px-2 py-2 text-left font-normal">등급</th>
                 <th className="px-2 py-2 text-left font-normal">이름</th>
+                <th className="px-2 py-2 text-left font-normal">가입</th>
                 <th className="px-2 py-2 text-left font-normal">관리</th>
               </tr>
             </thead>
@@ -79,6 +81,7 @@ export default async function AdminMembersPage({
                   <td className="px-2 py-2">{m.status}</td>
                   <td className="px-2 py-2">{m.tier}</td>
                   <td className="px-2 py-2">{m.name}</td>
+                  <td className="px-2 py-2">{memberChannelLabel(m)}</td>
                   <td className="px-2 py-2">
                     <form action={manageMember} className="flex flex-wrap items-center gap-1.5">
                       <input type="hidden" name="username" value={m.username} />

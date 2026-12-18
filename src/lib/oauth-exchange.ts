@@ -39,11 +39,13 @@ export async function profileFromKakaoCode(code: string): Promise<OAuthProfile |
   if (!userRes.ok) return "error";
   const user = (await userRes.json()) as {
     id: number;
+    properties?: { nickname?: string };
     kakao_account?: { email?: string; profile?: { nickname?: string } };
   };
   const oauthId = String(user.id);
   const email = user.kakao_account?.email ?? `${oauthId}@kakao.oauth`;
-  const name = user.kakao_account?.profile?.nickname ?? "카카오 회원";
+  const name =
+    user.kakao_account?.profile?.nickname || user.properties?.nickname || "카카오 회원";
   return { provider: "kakao", oauthId, email, name };
 }
 

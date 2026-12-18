@@ -1,5 +1,6 @@
 import { redirect, Link } from "@/i18n/navigation";
 import NextLink from "next/link";
+import { SocialPendingModal } from "@/components/SocialPendingModal";
 import { UnifiedLoginForm } from "@/components/UnifiedLoginForm";
 import { getApprovedMember } from "@/lib/member-session";
 import { getSession } from "@/lib/session";
@@ -24,12 +25,7 @@ export default async function UnifiedLoginPage({
   const kakao = kakaoConfigured();
   const google = googleConfigured();
 
-  const oauthMsg =
-    query.oauth === "pending"
-      ? "소셜 가입이 접수되었습니다. 관리자 승인 후 로그인해 주세요."
-      : query.oauth === "error"
-        ? "소셜 로그인에 실패했습니다."
-        : null;
+  const oauthError = query.oauth === "error";
 
   return (
     <div className="mx-auto max-w-md px-guest-gutter py-16">
@@ -38,7 +34,8 @@ export default async function UnifiedLoginPage({
         회원·관리자·슈퍼바이저 모두 이 화면에서 로그인합니다. 운영자 계정을 먼저 확인한 뒤 회원
         계정을 조회합니다.
       </p>
-      {oauthMsg ? <p className="mt-3 text-sm text-brand">{oauthMsg}</p> : null}
+      {oauthError ? <p className="mt-3 text-sm text-red-700">소셜 로그인에 실패했습니다.</p> : null}
+      <SocialPendingModal open={query.oauth === "pending"} />
       <div className="mt-6 rounded-2xl border border-line bg-white p-6">
         <UnifiedLoginForm />
       </div>

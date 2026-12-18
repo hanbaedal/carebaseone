@@ -1,7 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { authenticateMember, findMemberByUsername, registerMember, updateMemberProfile } from "@/lib/members";
+import {
+  authenticateMember,
+  existingMemberMessage,
+  findMemberByPhone,
+  findMemberByUsername,
+  linkMemberOAuth,
+  registerMember,
+  updateMemberProfile,
+} from "@/lib/members";
+import { clearOauthDraft, getOauthDraft } from "@/lib/oauth-draft";
+import { normalizePhone, verifyPhoneCode } from "@/lib/phone-code";
 import { findUser } from "@/lib/users";
 import {
   getApprovedMember,
@@ -17,19 +27,37 @@ export async function signupMember(
   const password = String(formData.get("password") ?? "");
   const password2 = String(formData.get("password2") ?? "");
   if (password !== password2) return { error: "비밀번호 확인이 일치하지 않습니다." };
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
+  const phoneError = await verifyPhoneCode(phone, String(formData.get("phoneCode") ?? ""));
+  if (phoneError) return { error: phoneError };
+
+  const draft = await getOauthDraft();
+  const existing = await findMemberByPhone(phone);
+  if (existing) {
+    if (draft) await linkMemberOAuth(existing.username, draft.provider, draft.oauthId);
+    await clearOauthDraft();
+    return { error: existingMemberMessage(existing) };
+  }
+
   const username = String(formData.get("username") ?? "").trim();
   const error = await registerMember({
     username,
     password,
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
-    phone: String(formData.get("phone") ?? ""),
+    phone,
     zipcode: String(formData.get("zipcode") ?? ""),
     address: String(formData.get("address") ?? ""),
     addressDetail: String(formData.get("addressDetail") ?? ""),
     note: String(formData.get("note") ?? ""),
+    signupChannel: draft?.provider ?? "local",
+    oauthId: draft?.oauthId,
+    kakaoId: draft?.provider === "kakao" ? draft.oauthId : undefined,
+    googleId: draft?.provider === "google" ? draft.oauthId : undefined,
+    phoneVerified: true,
   });
   if (error) return { error };
+  await clearOauthDraft();
   return { ok: true };
 }
 
