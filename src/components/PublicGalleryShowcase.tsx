@@ -37,6 +37,8 @@ export function PublicGalleryShowcase({
   const [active, setActive] = useState(0);
   const [settled, setSettled] = useState<string | null>(null);
   const preloaded = useRef(new Map<string, HTMLImageElement>());
+  const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
+  const suppressSwipeClick = useRef(false);
   const total = items.length;
   const index = total === 0 ? 0 : Math.min(active, total - 1);
   const current = items[index] ?? items[0];
@@ -153,7 +155,44 @@ export function PublicGalleryShowcase({
         aria-label={labels.galleryNav}
         className="relative overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-sm sm:p-3"
       >
-        <div className="relative aspect-[16/10] min-h-[16rem] w-full overflow-hidden rounded-xl bg-brand-ink/[0.06] sm:min-h-[20rem]">
+        <div
+          data-swipe-local={total > 1 ? "" : undefined}
+          className="relative aspect-[16/10] min-h-[16rem] w-full overflow-hidden rounded-xl bg-brand-ink/[0.06] sm:min-h-[20rem]"
+          style={total > 1 ? { touchAction: "pan-y pinch-zoom" } : undefined}
+          onTouchStart={(event) => {
+            suppressSwipeClick.current = false;
+            swipeStart.current = null;
+            if (total < 2 || event.touches.length !== 1) return;
+            if (event.target instanceof HTMLVideoElement) return;
+            if (window.visualViewport && window.visualViewport.scale > 1.01) return;
+            const touch = event.touches[0];
+            swipeStart.current = { x: touch.clientX, y: touch.clientY, id: touch.identifier };
+          }}
+          onTouchMove={(event) => {
+            if (event.touches.length !== 1) swipeStart.current = null;
+          }}
+          onTouchCancel={() => {
+            swipeStart.current = null;
+          }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            if (!start) return;
+            const touch = Array.from(event.changedTouches).find((t) => t.identifier === start.id);
+            if (!touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            suppressSwipeClick.current = true;
+            go(dx < 0 ? 1 : -1);
+          }}
+          onClickCapture={(event) => {
+            if (!suppressSwipeClick.current) return;
+            suppressSwipeClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
           {current?.kind === "video" ? (
             <GalleryVideoPlayer
               key={current.slug}

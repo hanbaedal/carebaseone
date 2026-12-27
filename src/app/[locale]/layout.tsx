@@ -9,6 +9,7 @@ import {
 import { Cormorant_Garamond, Noto_Sans_KR, Noto_Sans_SC } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { FloatingSnsBar } from "@/components/FloatingSnsBar";
+import { MobileSwipeNavigation } from "@/components/MobileSwipeNavigation";
 import { ViewTracker } from "@/components/ViewTracker";
 import { routing } from "@/i18n/routing";
 import { getApprovedMember } from "@/lib/member-session";
@@ -112,6 +113,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           />
           <main className={GUEST_MAIN_SHELL}>{children}</main>
           <FloatingSnsBar />
+          <MobileSwipeNavigation />
         </NextIntlClientProvider>
       </body>
     </html>
