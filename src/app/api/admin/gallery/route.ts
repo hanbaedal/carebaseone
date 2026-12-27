@@ -170,6 +170,9 @@ export async function PATCH(request: Request) {
     },
   );
 
+  const { scheduleMediaPrebuild } = await import("@/lib/media-prebuild");
+  scheduleMediaPrebuild(slug);
+
   const items = await listAdminGalleryItems();
   return NextResponse.json({ ok: true, items });
 }

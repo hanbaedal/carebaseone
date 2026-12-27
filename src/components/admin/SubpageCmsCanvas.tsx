@@ -3,8 +3,6 @@
 import type { ReactNode } from "react";
 import { MediaAwareImage } from "@/components/MediaAwareImage";
 import { CompanyContactBlock } from "@/components/CompanyContactBlock";
-import { SnsIconLinkRow } from "@/components/sns/SnsIconLinkRow";
-import { companySnsLinks, SITE_SNS_DEFAULTS } from "@/lib/company-sns";
 import { CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 import type { CmsHeroSlots } from "@/lib/cms-page-hero";
 import { fieldLabelFor, type CmsPageDef } from "@/lib/cms-pages";
@@ -58,20 +56,6 @@ export function SubpageCmsCanvas({
 }) {
   const footerBgCss = resolvePageFooterBackground(footerBg, PAGE_FOOTER_BG_DEFAULT);
   const footerColor = pageFooterTextColor(footerBgCss);
-  const previewSnsLinks = companySnsLinks({
-    companyName: "",
-    representativeName: "",
-    companyPhone: "",
-    companyFax: "",
-    companyEmail: "",
-    representativePhone: "",
-    website: "",
-    businessRegistrationNumber: "",
-    businessType: "",
-    businessItem: "",
-    ...SITE_SNS_DEFAULTS,
-    snsKakao: "",
-  });
 
   const kicker = hero.kicker ? values[hero.kicker] ?? "" : "";
   const title = hero.title ? values[hero.title] ?? "" : "";
@@ -197,7 +181,6 @@ export function SubpageCmsCanvas({
         <div className={CMS_FOOTER_INNER_DOCKED}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <CompanyContactBlock onBrandBg compact className="min-w-0 flex-1" />
-            <SnsIconLinkRow links={previewSnsLinks} compact onBrandBg />
           </div>
         </div>
       </footer>

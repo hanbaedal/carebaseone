@@ -10,7 +10,9 @@ import { resolveMediaDiskPath } from "@/lib/media-storage";
 import { getActiveStaff } from "@/lib/admin-access";
 import { createReadStream } from "node:fs";
 import { getOptimizedMediaImage } from "@/lib/media-image-optimize";
+import { getOptimizedVideo, getVideoPoster, isVideoMedia, openOptimizedVideo } from "@/lib/media-video-optimize";
 import { Readable } from "node:stream";
+import { createHash } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -166,21 +168,89 @@ export async function GET(
     const mime = doc.mime || "application/octet-stream";
     const cacheControl = isPublicAsset ? PUBLIC_CACHE : PRIVATE_CACHE;
 
-    const variant = new URL(request.url).searchParams.get("variant");
+    const params = new URL(request.url).searchParams;
+    const variant = params.get("variant");
+    const optimizedCache = isPublicAsset
+      ? "public, max-age=86400, s-maxage=86400, stale-while-revalidate=86400"
+      : PRIVATE_CACHE;
+
+    const imageResponse = (data: Buffer) => {
+      const fileName = `${(doc.fileName || slug).replace(/\.[^.]+$/, "")}.webp`;
+      const headers: Record<string, string> = {
+        "Content-Type": "image/webp",
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+        "Content-Length": String(data.length),
+        "Cache-Control": optimizedCache,
+      };
+      if (isPublicAsset) {
+        const etag = `"${createHash("sha1").update(data).digest("hex")}"`;
+        headers.ETag = etag;
+        headers["CDN-Cache-Control"] = "public, max-age=86400";
+        const matches = request.headers.get("if-none-match");
+        if (matches && matches.split(",").some((value) => {
+          const tag = value.trim().replace(/^W\//, "");
+          return tag === etag || tag === "*";
+        })) {
+          delete headers["Content-Length"];
+          return new NextResponse(null, { status: 304, headers });
+        }
+      } else {
+        headers["CDN-Cache-Control"] = "no-store";
+      }
+      return new NextResponse(new Uint8Array(data), { status: 200, headers });
+    };
+
+    if (variant === "poster") {
+      const poster = await getVideoPoster(doc);
+      if (poster) return imageResponse(poster);
+      return NextResponse.json(
+        { error: "poster not ready" },
+        { status: 404, headers: { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store" } },
+      );
+    }
+
+    if (variant === "video" && isVideoMedia(doc)) {
+      const optimized = await getOptimizedVideo(doc);
+      if (optimized) {
+        const fileName = `${(doc.fileName || slug).replace(/\.[^.]+$/, "")}.mp4`;
+        if ("disk" in optimized && optimized.disk) {
+          return streamDisk(optimized.disk, "video/mp4", fileName, rangeHeader, optimizedCache);
+        }
+        if ("id" in optimized && optimized.id) {
+          const size = optimized.size;
+          const range = parseRange(rangeHeader, size);
+          const stream = await openOptimizedVideo(optimized.id, range);
+          return toWebResponse(
+            stream,
+            "video/mp4",
+            fileName,
+            range ? 206 : 200,
+            optimizedCache,
+            range
+              ? {
+                  "Content-Range": `bytes ${range.start}-${range.end}/${size}`,
+                  "Content-Length": String(range.length),
+                }
+              : { "Content-Length": String(size) },
+          );
+        }
+      }
+      // 변환이 끝나기 전에는 재생 중 파일이 바뀌지 않도록 원본 주소로 연결합니다.
+      const original = new URL(request.url);
+      original.searchParams.delete("variant");
+      return new NextResponse(null, {
+        status: 307,
+        headers: {
+          Location: `${original.pathname}${original.search}`,
+          "Cache-Control": "no-store",
+          "CDN-Cache-Control": "no-store",
+        },
+      });
+    }
+
     if (variant === "thumb" || variant === "display") {
       const optimized = await getOptimizedMediaImage(doc, variant);
-      if (optimized) {
-        const fileName = `${(doc.fileName || slug).replace(/\.[^.]+$/, "")}.webp`;
-        return new NextResponse(new Uint8Array(optimized), {
-          status: 200,
-          headers: {
-            "Content-Type": "image/webp",
-            "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
-            "Content-Length": String(optimized.length),
-            "Cache-Control": cacheControl,
-          },
-        });
-      }
+      if (optimized) return imageResponse(optimized);
     }
 
     // GridFS first for uploads — Render 등에서 public/media 미러는 인스턴스마다 없을 수 있음

@@ -20,9 +20,6 @@ import {
 } from "@/lib/home-hero";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
-import { SnsIconLinkRow } from "@/components/sns/SnsIconLinkRow";
-import { companySnsLinks } from "@/lib/company-sns";
-import { SITE_SNS_DEFAULTS } from "@/lib/company-sns";
 import { pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 type SlotKey = "home.heroImage" | "home.kicker" | "home.headline" | "home.lede";
@@ -90,20 +87,6 @@ export function HomeCmsCanvas({
     : "flex min-h-[calc(100dvh-4.5rem)] flex-col bg-white";
 
   const footerInner = compact ? CMS_FOOTER_INNER_DOCKED : CMS_FOOTER_INNER;
-  const previewSnsLinks = companySnsLinks({
-    companyName: "",
-    representativeName: "",
-    companyPhone: "",
-    companyFax: "",
-    companyEmail: "",
-    representativePhone: "",
-    website: "",
-    businessRegistrationNumber: "",
-    businessType: "",
-    businessItem: "",
-    ...SITE_SNS_DEFAULTS,
-    snsKakao: "",
-  });
 
   return (
     <div className={`${rootClass} bg-paper`}>
@@ -185,7 +168,6 @@ export function HomeCmsCanvas({
         <div className={footerInner}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <CompanyContactBlock onBrandBg compact className="min-w-0 flex-1" />
-            <SnsIconLinkRow links={previewSnsLinks} compact onBrandBg />
           </div>
         </div>
       </footer>

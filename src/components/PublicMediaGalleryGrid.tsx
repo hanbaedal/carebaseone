@@ -30,6 +30,7 @@ export async function PublicMediaGalleryGrid() {
         last: t("galleryLast"),
         pageLabel: t("galleryPageLabel"),
         galleryNav: t("galleryNav"),
+        playVideo: loc === "en" ? "Play video" : loc === "zh" ? "播放视频" : "동영상 재생",
       }}
     />
   );

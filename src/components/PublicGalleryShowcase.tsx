@@ -1,7 +1,9 @@
 "use client";
 
 import { MediaAwareImage } from "@/components/MediaAwareImage";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { GalleryVideoPlayer, GalleryVideoPoster, galleryVideoVariant } from "@/components/GalleryVideo";
+import { optimizedImageSrc } from "@/lib/optimized-images";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type PublicGalleryItem = {
   slug: string;
@@ -29,9 +31,12 @@ export function PublicGalleryShowcase({
     last: string;
     pageLabel: string;
     galleryNav: string;
+    playVideo?: string;
   };
 }) {
   const [active, setActive] = useState(0);
+  const [settled, setSettled] = useState<string | null>(null);
+  const preloaded = useRef(new Map<string, HTMLImageElement>());
   const total = items.length;
   const index = total === 0 ? 0 : Math.min(active, total - 1);
   const current = items[index] ?? items[0];
@@ -59,9 +64,78 @@ export function PublicGalleryShowcase({
     [total],
   );
 
+  const currentKey = current ? `${current.slug}|${current.src}` : "";
+  const currentKind = current?.kind;
+
+  const preload = useCallback((item: PublicGalleryItem | undefined) => {
+    if (!item || typeof window === "undefined") return;
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") {
+      return;
+    }
+
+    let uri: string | null;
+    if (item.kind === "video") {
+      uri = galleryVideoVariant(item.src, "poster");
+    } else {
+      uri = optimizedImageSrc(item.src, "display");
+    }
+    if (!uri || preloaded.current.has(uri)) return;
+
+    const image = new window.Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    if (item.kind === "image") {
+      const thumb = optimizedImageSrc(item.src, "thumb");
+      if (uri !== item.src && thumb !== uri) {
+        image.sizes = "(max-width: 767px) 100vw, 1200px";
+        image.srcset = `${thumb} 800w, ${uri} 1200w`;
+      }
+    }
+    image.src = uri;
+    preloaded.current.set(uri, image);
+    while (preloaded.current.size > 6) {
+      const first = preloaded.current.keys().next().value;
+      if (first === undefined) break;
+      preloaded.current.delete(first);
+    }
+  }, []);
+
+  const markSettled = useCallback(() => setSettled(currentKey), [currentKey]);
+
+  useEffect(() => {
+    if (total < 2) return;
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    const start = () => {
+      const candidates: PublicGalleryItem[] = [];
+      for (let step = 1; step < total && candidates.length < 3; step++) {
+        const item = items[(index + step) % total];
+        if (item) candidates.push(item);
+        if (candidates.filter((candidate) => candidate.kind === "image").length >= 2) break;
+      }
+      candidates.forEach((item, i) => {
+        timers.push(setTimeout(() => {
+          if (!cancelled) preload(item);
+        }, i * 250));
+      });
+    };
+
+    const ready = currentKind === "video" || settled === currentKey;
+    timers.push(setTimeout(start, ready ? 100 : 2500));
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [items, index, total, currentKey, currentKind, settled, preload]);
+
   useEffect(() => {
     if (total < 2) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLVideoElement) return;
       if (e.key === "ArrowLeft") go(-1);
       if (e.key === "ArrowRight") go(1);
     };
@@ -81,14 +155,11 @@ export function PublicGalleryShowcase({
       >
         <div className="relative aspect-[16/10] min-h-[16rem] w-full overflow-hidden rounded-xl bg-brand-ink/[0.06] sm:min-h-[20rem]">
           {current?.kind === "video" ? (
-            <video
+            <GalleryVideoPlayer
               key={current.slug}
               src={current.src}
-              className="absolute inset-0 h-full w-full object-contain bg-black"
-              controls
-              playsInline
-              autoPlay
-              preload="metadata"
+              title={current.title}
+              playLabel={labels.playVideo}
             />
           ) : current ? (
             <MediaAwareImage
@@ -98,6 +169,8 @@ export function PublicGalleryShowcase({
               alt={current.title}
               fill
               priority
+              showPlaceholder
+              onSettled={markSettled}
               className="object-cover"
             />
           ) : null}
@@ -124,7 +197,7 @@ export function PublicGalleryShowcase({
           ) : null}
 
           {current?.kind === "video" ? (
-            <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-brand-ink/65 to-transparent px-4 pb-8 pt-3 sm:px-5">
+            <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-brand-ink/65 to-transparent px-4 pb-8 pt-3 sm:px-5">
               <p className="text-sm font-semibold text-white sm:text-base">
                 {current.title}
                 <span className="ml-2 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium tracking-wide">VIDEO</span>
@@ -152,6 +225,9 @@ export function PublicGalleryShowcase({
               <button
                 type="button"
                 onClick={() => setActive(index)}
+                onMouseEnter={() => preload(item)}
+                onFocus={() => preload(item)}
+                onTouchStart={() => preload(item)}
                 className={`flex h-full w-full items-stretch gap-3 rounded-xl border p-3 text-left transition sm:gap-4 ${
                   selected
                     ? "border-brand bg-brand/[0.06] shadow-sm"
@@ -161,7 +237,7 @@ export function PublicGalleryShowcase({
                 <span className="relative block aspect-[4/3] w-[42%] shrink-0 overflow-hidden rounded-lg bg-brand-ink/[0.06]">
                   {item.kind === "video" ? (
                     <>
-                      <video src={item.src} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload="metadata" />
+                      <GalleryVideoPoster src={item.src} />
                       <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
                         <span className="rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-semibold text-white">VIDEO</span>
                       </span>

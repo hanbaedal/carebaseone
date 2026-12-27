@@ -27,7 +27,9 @@ export function galleryThumbSrc(
   if (
     item.storage === "gridfs" &&
     item.gridFsId &&
-    isGalleryImageFile(item.fileName, item.mime)
+    (isGalleryImageFile(item.fileName, item.mime) ||
+      Boolean(item.mime?.startsWith("video/")) ||
+      /\.(mp4|webm|mov|m4v)$/i.test(item.fileName))
   ) {
     return `${mediaApiPath(item.slug)}?v=${encodeURIComponent(item.gridFsId)}`;
   }

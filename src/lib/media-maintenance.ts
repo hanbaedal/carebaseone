@@ -40,6 +40,9 @@ async function runMaintenance() {
   }
   await repairProductLineChannelsShape();
 
+  const { scheduleMediaPrebuild } = await import("@/lib/media-prebuild");
+  scheduleMediaPrebuild();
+
   if (!state.mirrors) {
     state.mirrors = repairGalleryDiskMirrors()
       .catch((err) => {

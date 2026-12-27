@@ -61,12 +61,25 @@ export async function repairGalleryDiskMirrors() {
     if (resolveMediaDiskPath(doc.slug, doc.fileName)) continue;
     if (!doc.gridFsId) continue;
     try {
-      const stream = await openMediaDownloadStream(doc.gridFsId);
-      const chunks: Buffer[] = [];
-      for await (const chunk of stream) {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      const fs = await import("node:fs");
+      const fsp = fs.promises;
+      const { pipeline } = await import("node:stream/promises");
+      const dir = path.join(process.cwd(), "public", "media");
+      await fsp.mkdir(dir, { recursive: true });
+      const safeName = safeMediaFileName(doc.fileName);
+      const ext = path.extname(safeName) || ".jpg";
+      const target = path.join(dir, `${doc.slug}${ext}`);
+      const temp = `${target}.${process.pid}.${Date.now()}.tmp`;
+      try {
+        const stream = await openMediaDownloadStream(doc.gridFsId);
+        await pipeline(stream, fs.createWriteStream(temp));
+        const current = await col.findOne({ slug: doc.slug }, { projection: { gridFsId: 1 } });
+        if (current?.gridFsId === doc.gridFsId && !fs.existsSync(target)) {
+          await fsp.rename(temp, target);
+        }
+      } finally {
+        await fsp.rm(temp, { force: true });
       }
-      writePublicMediaMirror(doc.slug, doc.fileName, Buffer.concat(chunks));
     } catch {
       /* 개별 실패 무시 */
     }
@@ -205,6 +218,20 @@ export async function upsertMedia(input: {
   } else {
     await col.updateOne({ slug }, { $set: { ...doc, ...mongoUpdated() } });
   }
+
+  try {
+    const { scheduleMediaPrebuild, forgetMediaPrebuild } = await import("@/lib/media-prebuild");
+    if (existing && existing.gridFsId !== gridFsId) {
+      const { removeOptimizedMediaImages } = await import("@/lib/media-image-optimize");
+      const { removeOptimizedVideos } = await import("@/lib/media-video-optimize");
+      await removeOptimizedMediaImages(slug);
+      await removeOptimizedVideos(slug, true);
+      forgetMediaPrebuild(slug);
+    }
+    scheduleMediaPrebuild(slug);
+  } catch (err) {
+    console.warn("[CAREBASE media prebuild]", slug, err instanceof Error ? err.message : err);
+  }
   return null;
 }
 
@@ -212,4 +239,14 @@ export async function deleteMedia(slug: string) {
   await ensureIndexes();
   await removeGridFsBySlug(slug);
   await (await media()).deleteOne({ slug });
+  try {
+    const { removeOptimizedMediaImages } = await import("@/lib/media-image-optimize");
+    const { removeOptimizedVideos } = await import("@/lib/media-video-optimize");
+    const { forgetMediaPrebuild } = await import("@/lib/media-prebuild");
+    await removeOptimizedMediaImages(slug);
+    await removeOptimizedVideos(slug);
+    forgetMediaPrebuild(slug);
+  } catch (err) {
+    console.warn("[CAREBASE media cleanup]", slug, err instanceof Error ? err.message : err);
+  }
 }

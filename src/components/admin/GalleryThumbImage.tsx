@@ -1,6 +1,7 @@
 "use client";
 
 import { MediaAwareImage } from "@/components/MediaAwareImage";
+import { GalleryVideoPoster } from "@/components/GalleryVideo";
 
 export function GalleryThumbImage({
   src,
@@ -18,12 +19,9 @@ export function GalleryThumbImage({
   if (kind === "video") {
     return (
       <span className="relative block h-full w-full overflow-hidden bg-ink/10">
-        <video
+        <GalleryVideoPoster
           src={src}
           className={className ?? "h-full w-full object-cover"}
-          muted
-          playsInline
-          preload="metadata"
         />
         <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25">
           <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white">

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { MediaAwareImage } from "@/components/MediaAwareImage";
+import { GalleryVideoPlayer } from "@/components/GalleryVideo";
 
 export function GallerySlideModal({
   open,
@@ -48,14 +49,7 @@ export function GallerySlideModal({
         </button>
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/40">
           {current.kind === "video" ? (
-            <video
-              key={current.src}
-              src={current.src}
-              className="h-full w-full object-contain"
-              controls
-              playsInline
-              autoPlay
-            />
+            <GalleryVideoPlayer key={current.src} src={current.src} title={current.alt} />
           ) : (
             <MediaAwareImage
               key={current.src}

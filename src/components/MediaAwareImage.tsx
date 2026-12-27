@@ -2,7 +2,7 @@
 
 import { cmsMediaSlugFromValue } from "@/lib/home-hero";
 import { optimizedImageSrc, type DisplayImageVariant } from "@/lib/optimized-images";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export { cmsMediaSlugFromValue } from "@/lib/home-hero";
 
@@ -27,6 +27,8 @@ export function MediaAwareImage({
   fill,
   priority,
   variant = "display",
+  showPlaceholder = false,
+  onSettled,
 }: {
   src: string;
   mediaSlug?: string;
@@ -35,6 +37,8 @@ export function MediaAwareImage({
   fill?: boolean;
   priority?: boolean;
   variant?: DisplayImageVariant;
+  showPlaceholder?: boolean;
+  onSettled?: () => void;
 }) {
   const slug = mediaSlug ?? cmsMediaSlugFromValue(src);
   const optimized = optimizedImageSrc(src, variant);
@@ -52,9 +56,25 @@ export function MediaAwareImage({
   const thumb = variant === "display" ? optimizedImageSrc(src, "thumb") : uri;
   const responsive = index === 0 && variant === "display" && uri !== src && thumb !== uri;
 
-  return (
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const settledRef = useRef(onSettled);
+  useEffect(() => {
+    settledRef.current = onSettled;
+  }, [onSettled]);
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth > 0) {
+      setLoaded(identity);
+      settledRef.current?.();
+    }
+  }, [identity, uri]);
+
+  const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imageRef}
       src={uri}
       srcSet={responsive ? `${thumb} 800w, ${optimized} 1200w` : undefined}
       sizes={responsive ? "(max-width: 767px) 100vw, 1200px" : undefined}
@@ -63,12 +83,39 @@ export function MediaAwareImage({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
+      onLoad={() => {
+        setLoaded(identity);
+        settledRef.current?.();
+      }}
       onError={() => {
         setState((prev) => {
           const current = prev.identity === identity ? prev.index : 0;
           return { identity, index: current + 1 < chain.length ? current + 1 : current };
         });
+        if (index + 1 >= chain.length) settledRef.current?.();
       }}
     />
+  );
+
+  if (!showPlaceholder || !fill) return image;
+
+  return (
+    <>
+      {loaded !== identity && thumb !== src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumb}
+          alt=""
+          aria-hidden="true"
+          className={`absolute inset-0 h-full w-full object-cover ${className ?? ""}`}
+          loading="eager"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+        />
+      ) : null}
+      {image}
+    </>
   );
 }

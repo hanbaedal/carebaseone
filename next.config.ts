@@ -4,7 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["mongodb", "sharp"],
+  serverExternalPackages: ["mongodb", "sharp", "ffmpeg-static"],
   images: {
     remotePatterns: [
       {
