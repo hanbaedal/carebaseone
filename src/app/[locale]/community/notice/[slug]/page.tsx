@@ -28,7 +28,7 @@ export default async function NoticeDetailPage({
   const body = post.body[loc]?.trim() || post.body.ko;
 
   return (
-    <article className="mx-auto max-w-3xl px-guest-gutter py-16">
+    <article className="mx-auto w-full max-w-[1200px] px-guest-gutter py-16">
       <h1 className="font-display text-3xl text-brand-ink">{title}</h1>
       <p className="mt-6 whitespace-pre-wrap text-base leading-8 text-brand-ink/75">
         {body}

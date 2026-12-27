@@ -46,7 +46,7 @@ export function SectionSiblingNav() {
         </div>
       </div>
       {prev && !onHub ? (
-        <div className="mx-auto flex max-w-7xl border-t border-line/80 px-guest-gutter py-3 text-xs text-brand-ink/55 sm:hidden">
+        <div className="mx-auto flex max-w-[1200px] border-t border-line/80 px-guest-gutter py-3 text-xs text-brand-ink/55 sm:hidden">
           <Link href={prev.href} className="text-brand hover:underline">
             ← {tNav(prev.key)}
           </Link>

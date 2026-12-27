@@ -43,7 +43,7 @@ export function FeatureQuadGrid({
   renderContent?: (item: FeatureItem, index: number) => ReactNode;
 }) {
   return (
-    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-2.5">
+    <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-2 sm:gap-2.5 md:grid-cols-2 md:gap-2.5">
       {items.map((item, index) => {
         const style = PANEL_STYLES[index] ?? PANEL_STYLES[0];
         return (

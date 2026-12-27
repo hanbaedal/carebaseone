@@ -30,7 +30,7 @@ export async function SectionHubList({
     : null;
 
   return (
-    <Card className="mx-auto max-w-4xl px-guest-gutter pb-16 pt-4 md:pt-8">
+    <Card className="mx-auto w-full max-w-[1200px] px-guest-gutter pb-16 pt-4 md:pt-8">
       {await Promise.all(
         blocks.map(async (block) => {
           const t = await getTranslations(block.messageNs);

@@ -33,7 +33,7 @@ export default async function StorePage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-guest-gutter py-16">
+    <div className="mx-auto w-full max-w-[1200px] px-guest-gutter py-16">
       <h1 className="font-display text-3xl text-brand-ink">{t("title")}</h1>
       <p className="mt-3 text-sm text-brand-ink/65">
         {member.name} · {t(`tier.${member.tier}`)}

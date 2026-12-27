@@ -58,8 +58,8 @@ export default async function HomePage({
           className={HOME_HERO_IMAGE_CLASS}
         />
 
-        <div className={`relative flex h-full min-h-0 flex-col py-4 sm:py-5 md:py-6 ${HOME_CONTENT_GUTTER}`}>
-          <div className="home-hero-content flex min-h-0 w-full flex-1 flex-col justify-center gap-0 md:max-w-4xl">
+        <div className={`relative flex h-full min-h-0 flex-col pt-4 pb-6 sm:pt-5 sm:pb-8 md:pt-6 md:pb-12 ${HOME_CONTENT_GUTTER}`}>
+          <div className="home-hero-content flex min-h-0 w-full flex-1 flex-col justify-end gap-0 md:max-w-4xl">
             <p
               className="animate-[fadeUp_0.7s_ease_both] font-semibold tracking-[0.18em] sm:tracking-[0.22em]"
               style={{

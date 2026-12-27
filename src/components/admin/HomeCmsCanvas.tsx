@@ -117,8 +117,8 @@ export function HomeCmsCanvas({
           className={HOME_HERO_IMAGE_CLASS}
         />
 
-        <div className={`relative z-10 flex h-full min-h-0 flex-col py-4 sm:py-5 md:py-6 ${HOME_CONTENT_GUTTER}`}>
-          <div className="flex min-h-0 w-full flex-1 flex-col justify-center md:max-w-4xl">
+        <div className={`relative z-10 flex h-full min-h-0 flex-col pt-4 pb-6 sm:pt-5 sm:pb-8 md:pt-6 md:pb-12 ${HOME_CONTENT_GUTTER}`}>
+          <div className="flex min-h-0 w-full flex-1 flex-col justify-end md:max-w-4xl">
             <button
               type="button"
               onClick={() => onSelectSlot("home.kicker")}
