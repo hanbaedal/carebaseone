@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "next dev",
     "images:optimize": "node scripts/optimize-images.cjs",
-    "prebuild": "node scripts/optimize-images.cjs",
+    "prebuild": "node scripts/patch-next-font.cjs && node scripts/optimize-images.cjs",
+    "postinstall": "node scripts/patch-next-font.cjs",
     "build": "next build --webpack",
     "start": "next start -H 0.0.0.0",
     "db:ping": "node scripts/diagnose-mongodb.cjs",
