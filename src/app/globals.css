@@ -134,3 +134,35 @@ body main:has(.h-guest-dvh) {
     clip-path: var(--quad-clip);
   }
 }
+
+/* 홈 인트로 제목 — 모바일에서는 화면 너비에 맞춰 두 줄로 표시 */
+.home-hero-content {
+  container-type: inline-size;
+}
+
+.home-hero-headline {
+  font-size: var(--home-headline-desktop);
+}
+
+.home-headline-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .home-hero-headline {
+    font-size: min(
+      var(--home-headline-mobile-max),
+      calc(100cqw / var(--home-headline-units))
+    );
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+
+  .home-headline-mobile {
+    display: block;
+  }
+
+  .home-headline-desktop {
+    display: none;
+  }
+}

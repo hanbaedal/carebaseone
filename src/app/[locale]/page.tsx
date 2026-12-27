@@ -1,4 +1,5 @@
 import { MediaAwareImage } from "@/components/MediaAwareImage";
+import { HomeHeroHeadline } from "@/components/HomeHeroHeadline";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/lib/locale";
 import { CmsPageFooter } from "@/components/CmsPageFooter";
@@ -7,7 +8,6 @@ import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
 import {
   HOME_HERO_IMAGE_CLASS,
   cmsMediaSlugFromValue,
-  homeHeadlineFontSizeFluid,
   homeKickerFontSizeFluid,
   homeLedeFontSizeFluid,
   parseHomeScale,
@@ -59,7 +59,7 @@ export default async function HomePage({
         />
 
         <div className={`relative flex h-full min-h-0 flex-col py-4 sm:py-5 md:py-6 ${HOME_CONTENT_GUTTER}`}>
-          <div className="flex min-h-0 w-full flex-1 flex-col justify-center gap-0 md:max-w-4xl">
+          <div className="home-hero-content flex min-h-0 w-full flex-1 flex-col justify-center gap-0 md:max-w-4xl">
             <p
               className="animate-[fadeUp_0.7s_ease_both] font-semibold tracking-[0.18em] sm:tracking-[0.22em]"
               style={{
@@ -70,16 +70,12 @@ export default async function HomePage({
             >
               {t("home.kicker")}
             </p>
-            <h1
-              className="animate-[fadeUp_0.8s_ease_both] mt-2 w-full max-w-none whitespace-pre-line font-bold leading-[1.15] tracking-[-0.03em] sm:mt-3 md:mt-4"
-              style={{
-                fontSize: homeHeadlineFontSizeFluid(headlineScale),
-                color: headlineColor,
-                fontFamily: headlineFamily,
-              }}
-            >
-              {t("home.headline")}
-            </h1>
+            <HomeHeroHeadline
+              headline={t("home.headline")}
+              scale={headlineScale}
+              color={headlineColor}
+              fontFamily={headlineFamily}
+            />
             {t("home.lede").trim() ? (
               <p
                 className="animate-[fadeUp_0.9s_ease_both] mt-7 w-full max-w-none whitespace-pre-line font-normal leading-7 tracking-[-0.01em] sm:mt-8"
