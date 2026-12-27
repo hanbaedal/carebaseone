@@ -10,10 +10,11 @@ export function cmsMediaSlugFromValue(value: string | undefined) {
   const raw = (value ?? "").trim();
   if (!raw) return undefined;
   if (raw.startsWith("/api/media/")) {
+    const slug = raw.slice("/api/media/".length).split(/[?#]/)[0];
     try {
-      return decodeURIComponent(raw.slice("/api/media/".length));
+      return decodeURIComponent(slug);
     } catch {
-      return raw.slice("/api/media/".length);
+      return slug;
     }
   }
   if (raw.startsWith("/media/")) {

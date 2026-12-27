@@ -25,7 +25,7 @@ export default async function SolutionPage({
   return (
     <div>
       <CmsSectionHero section="solution" imageFallback={images.wellness} />
-      <section className="mx-auto max-w-6xl px-guest-gutter py-20">
+      <section className="mx-auto max-w-[1200px] px-guest-gutter py-20">
         <div className="grid gap-16">
           {SOLUTION_ITEM_KEYS.map((key, index) => {
             const imageRaw = t(`solution.items.${key}.image`);

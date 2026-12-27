@@ -53,6 +53,7 @@ function CardFirstPagePreview({ item }: { item: PatentPreviewItem }) {
         mediaSlug={item.slug}
         alt=""
         fill
+        variant="thumb"
         className="object-cover transition duration-300 group-hover:scale-[1.02]"
       />
     );
@@ -232,6 +233,7 @@ export function PatentMediaPreviewGrid({
                         mediaSlug={active.slug}
                         alt=""
                         priority
+                        variant="original"
                         className="max-h-[min(94dvh,1066px)] w-auto max-w-[min(96vw,1200px)] object-contain"
                       />
                     </div>

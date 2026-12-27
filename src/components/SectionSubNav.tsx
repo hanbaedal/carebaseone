@@ -29,7 +29,7 @@ export function SectionSubNav() {
       aria-label={tSection("subNavLabel")}
       className={`sticky z-40 border-b border-line bg-white/95 backdrop-blur-md ${GUEST_STICKY_SUBNAV_TOP}`}
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-guest-gutter py-2 [&::-webkit-scrollbar]:h-0">
+      <div className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-guest-gutter py-2 [&::-webkit-scrollbar]:h-0">
         <Link href={parent.href} className={chipClass(onHub)}>
           {tNav(parent.key)}
         </Link>

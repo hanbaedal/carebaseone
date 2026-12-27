@@ -10,11 +10,7 @@ let seedCompleted = false;
 /** 사용 중인 사이트·제품 이미지를 media(gallery)에 등록 */
 export async function ensureCmsGallerySeed() {
   if (!process.env.MONGODB_URI) return;
-  if (seedCompleted) {
-    await ensureIndexes();
-    await backfillMediaChannels(await media());
-    return;
-  }
+  if (seedCompleted) return;
   if (seedPromise) return seedPromise;
   seedPromise = runSeed()
     .then(() => {
@@ -67,6 +63,11 @@ async function runSeed() {
   }
 
   await backfillMediaChannels(col);
+}
+
+export async function backfillCmsMediaChannels() {
+  if (!process.env.MONGODB_URI) return;
+  await backfillMediaChannels(await media());
 }
 
 async function backfillMediaChannels(col: Awaited<ReturnType<typeof media>>) {

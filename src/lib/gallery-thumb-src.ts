@@ -1,6 +1,6 @@
 import { galleryPublicPathFromDoc } from "@/lib/cms-gallery-seed";
 import type { MediaDoc } from "@/lib/db";
-import { isGalleryMediaFile } from "@/lib/media-crud";
+import { isGalleryImageFile, isGalleryMediaFile } from "@/lib/media-crud";
 import { mediaApiPath, resolveMediaDiskPath } from "@/lib/media-storage";
 
 export function galleryFileMissing(doc: MediaDoc) {
@@ -16,11 +16,21 @@ export function galleryFileMissing(doc: MediaDoc) {
  * GridFS 업로드는 항상 /api/media/{slug} — Render 등에서 /media 미러가 없어 404/재생 실패하는 문제 방지.
  */
 export function galleryThumbSrc(
-  item: Pick<MediaDoc, "filePath" | "tags" | "fileName" | "slug" | "mime"> & { storage?: MediaDoc["storage"] },
+  item: Pick<MediaDoc, "filePath" | "tags" | "fileName" | "slug" | "mime"> & {
+    storage?: MediaDoc["storage"];
+    gridFsId?: string;
+  },
 ) {
   const publicHint = galleryPublicPathFromDoc(item.tags, item.fileName);
   if (item.filePath?.startsWith("/images/")) return item.filePath;
   if (publicHint.startsWith("/images/")) return publicHint;
+  if (
+    item.storage === "gridfs" &&
+    item.gridFsId &&
+    isGalleryImageFile(item.fileName, item.mime)
+  ) {
+    return `${mediaApiPath(item.slug)}?v=${encodeURIComponent(item.gridFsId)}`;
+  }
   if (item.storage === "gridfs" || item.filePath?.startsWith("/api/") || isGalleryMediaFile(item.fileName, item.mime)) {
     return mediaApiPath(item.slug);
   }

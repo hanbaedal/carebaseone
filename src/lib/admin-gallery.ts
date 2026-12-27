@@ -1,15 +1,9 @@
 import type { MediaDoc } from "@/lib/db";
-import {
-  isGalleryMediaFile,
-  isGalleryVideoFile,
-  repairGalleryDiskMirrors,
-  repairGalleryImageMime,
-} from "@/lib/media-crud";
+import { isGalleryMediaFile, isGalleryVideoFile } from "@/lib/media-crud";
 import { galleryFileMissing, galleryThumbSrc } from "@/lib/gallery-thumb-src";
 import { resolveMediaChannels } from "@/lib/media-channels";
 import { listMediaForAdmin } from "@/lib/media-lib";
 import { resolveProductLines, type MediaProductLines } from "@/lib/media-product-lines";
-import { ensureProductLineGalleryFromCatalog } from "@/lib/product-line-gallery-migrate";
 
 export type AdminGalleryItem = {
   id: string;
@@ -44,13 +38,6 @@ export function toAdminGalleryItem(doc: MediaDoc): AdminGalleryItem {
 }
 
 export async function listAdminGalleryItems(): Promise<AdminGalleryItem[]> {
-  await repairGalleryImageMime();
-  await repairGalleryDiskMirrors();
-  const { repairGalleryPublicChannels } = await import("@/lib/media-crud");
-  await repairGalleryPublicChannels();
-  await ensureProductLineGalleryFromCatalog();
-  const { repairProductLineChannelsShape } = await import("@/lib/gallery-product-line-limit");
-  await repairProductLineChannelsShape();
   const docs = await listMediaForAdmin("gallery");
   return docs.filter((d) => isGalleryMediaFile(d.fileName, d.mime)).map(toAdminGalleryItem);
 }

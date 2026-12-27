@@ -80,6 +80,7 @@ export function ProductCatalogCards({
                 mediaSlug={cmsMediaSlugFromValue(item.slug) ?? cmsMediaSlugFromValue(item.image)}
                 alt=""
                 fill
+                variant="thumb"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <span className="sr-only">
@@ -164,6 +165,7 @@ export function ProductCatalogCards({
                       mediaSlug={cmsMediaSlugFromValue(src)}
                       alt=""
                       fill
+                      variant="thumb"
                       className="object-cover"
                     />
                   </button>

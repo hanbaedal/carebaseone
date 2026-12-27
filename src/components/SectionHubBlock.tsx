@@ -47,6 +47,7 @@ export function SectionHubBlock({
               mediaSlug={cmsMediaSlugFromValue(imageRaw)}
               alt=""
               fill
+              variant="thumb"
               className="object-cover"
             />
           </div>

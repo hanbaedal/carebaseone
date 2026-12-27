@@ -33,5 +33,5 @@ export function GalleryThumbImage({
       </span>
     );
   }
-  return <MediaAwareImage src={src} mediaSlug={slug} alt={alt} className={className} />;
+  return <MediaAwareImage src={src} mediaSlug={slug} alt={alt} className={className} variant="thumb" />;
 }

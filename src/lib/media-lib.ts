@@ -1,14 +1,12 @@
-import { ensureIndexes, media, type MediaCategory, type MediaDoc } from "@/lib/db";
+import { media, type MediaCategory, type MediaDoc } from "@/lib/db";
 import { galleryFileMissing, galleryThumbSrc } from "@/lib/gallery-thumb-src";
-import { ensureCmsGallerySeed, galleryPublicPathFromDoc } from "@/lib/cms-gallery-seed";
 import { cmsGalleryFallbackOptions } from "@/lib/cms-gallery-images";
-import { isGalleryImageFile, isGalleryMediaFile, repairGalleryImageMime } from "@/lib/media-crud";
-import { isImageMime, resolveMediaChannels, showOnPublicGallery } from "@/lib/media-channels";
+import { isGalleryImageFile, isGalleryMediaFile } from "@/lib/media-crud";
+import { readGalleryMedia, startMediaMaintenance } from "@/lib/media-maintenance";
+import { resolveMediaChannels, showOnPublicGallery } from "@/lib/media-channels";
 import { resolveProductLines } from "@/lib/media-product-lines";
-import { ensureProductLineGalleryFromCatalog } from "@/lib/product-line-gallery-migrate";
 import type { ProductLineCategory } from "@/lib/product-categories";
 import { ensureMediaReady, ensureMediaSeed } from "@/lib/seed-media";
-import { mediaApiPath } from "@/lib/media-storage";
 
 export async function listPublishedMedia(
   category?: MediaCategory,
@@ -52,10 +50,7 @@ export async function listAllMedia() {
 
 /** 홈페이지관리 — 목록 (갤러리 시드 포함) */
 export async function listMediaForAdmin(category?: MediaCategory): Promise<MediaDoc[]> {
-  await ensureMediaReady();
-  await ensureCmsGallerySeed();
-  const filter = category ? { category } : {};
-  return (await media()).find(filter).sort({ createdAt: -1 }).toArray();
+  return readGalleryMedia(category);
 }
 
 function mediaOptionFromDoc(
@@ -74,11 +69,7 @@ function mediaOptionFromDoc(
 export async function listCmsImageMediaOptions() {
   const fallback = cmsGalleryFallbackOptions();
   try {
-    await ensureMediaReady();
-    await ensureCmsGallerySeed();
-    await repairGalleryImageMime();
-    const { repairGalleryDiskMirrors } = await import("@/lib/media-crud");
-    await repairGalleryDiskMirrors();
+    void startMediaMaintenance();
     const docs = await (await media())
       .find({
         published: true,
@@ -137,14 +128,7 @@ export async function findMediaBySlug(slug: string) {
 /** 공개 커뮤니티 갤러리 — 관리 이미지 갤러리와 동일 풀(공개·파일 있음·공개갤러리 체크) */
 export async function listPublicGalleryMedia(memberApproved = false): Promise<MediaDoc[]> {
   try {
-    await ensureMediaReady();
-    await ensureCmsGallerySeed();
-    await repairGalleryImageMime();
-    const { repairGalleryDiskMirrors, repairGalleryPublicChannels } = await import("@/lib/media-crud");
-    await repairGalleryDiskMirrors();
-    await repairGalleryPublicChannels();
-    const { galleryFileMissing } = await import("@/lib/gallery-thumb-src");
-      const docs = await listMediaForAdmin("gallery");
+    const docs = await readGalleryMedia("gallery");
     return docs.filter((d) => {
       if (!d.published) return false;
       if (!isGalleryMediaFile(d.fileName, d.mime)) return false;
@@ -168,20 +152,7 @@ export async function listProductLineGalleryMedia(
   category: ProductLineCategory,
 ): Promise<MediaDoc[]> {
   try {
-    await ensureMediaReady();
-    await ensureCmsGallerySeed();
-    await repairGalleryImageMime();
-    const { repairGalleryDiskMirrors } = await import("@/lib/media-crud");
-    await repairGalleryDiskMirrors();
-    await ensureProductLineGalleryFromCatalog();
-    const { backfillProductLineCategoryFromCatalog } = await import(
-      "@/lib/product-line-gallery-migrate"
-    );
-    await backfillProductLineCategoryFromCatalog(category);
-    const { repairProductLineChannelsShape } = await import("@/lib/gallery-product-line-limit");
-    await repairProductLineChannelsShape();
-
-    const docs = await listMediaForAdmin("gallery");
+    const docs = await readGalleryMedia("gallery");
 
     return docs
       .filter((d) => {

@@ -32,18 +32,28 @@ function localizedTitle(item: ManifestItem) {
 let seedRunning: Promise<void> | null = null;
 let seedCompleted = false;
 let ingestStarted = false;
+let mediaReady = false;
+let mediaReadyPromise: Promise<void> | null = null;
 
-/** 공개 목록용 — DB 조회만, 매 요청 manifest 동기화 없음 */
+/** 공개 목록용 — 프로세스당 최초 1회만 초기 데이터 확인 */
 export async function ensureMediaReady() {
-  await ensureIndexes();
-  const col = await media();
-  const count = await col.estimatedDocumentCount();
-  if (count === 0) {
-    await ensureMediaSeed();
-  } else {
-    // 기존 DB에도 배경 갤러리 시드가 비어 있으면 보강
-    await ensureCmsGallerySeed();
-  }
+  if (mediaReady) return;
+  if (mediaReadyPromise) return mediaReadyPromise;
+  mediaReadyPromise = (async () => {
+    await ensureIndexes();
+    const col = await media();
+    const count = await col.estimatedDocumentCount();
+    if (count === 0) {
+      await ensureMediaSeed();
+    } else {
+      // 기존 DB에도 배경 갤러리 시드가 비어 있으면 보강
+      await ensureCmsGallerySeed();
+    }
+    mediaReady = true;
+  })().finally(() => {
+    mediaReadyPromise = null;
+  });
+  return mediaReadyPromise;
 }
 
 /** 관리·최초 적재: manifest 메타 동기화 (/admin/media 등에서만 호출) */

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { optimizedImageSrc } from "@/lib/optimized-images";
 
 export function AdminBrand({
   siteName,
@@ -14,7 +15,7 @@ export function AdminBrand({
       className="inline-flex max-w-[min(100%,14rem)] shrink-0 items-center gap-2.5"
     >
       <Image
-        src="/logo.png"
+        src={optimizedImageSrc("/logo.png")}
         alt={siteName}
         width={200}
         height={60}

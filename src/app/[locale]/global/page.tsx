@@ -25,7 +25,7 @@ export default async function GlobalPage({
   return (
     <div>
       <CmsSectionHero section="global" imageFallback={images.close} />
-      <section className="mx-auto grid max-w-6xl gap-10 px-guest-gutter py-20 md:grid-cols-2">
+      <section className="mx-auto grid max-w-[1200px] gap-10 px-guest-gutter py-20 md:grid-cols-2">
         {GLOBAL_NODE_KEYS.map((key) => {
           const imageRaw = t(`global.nodes.${key}.image`);
           const imageSrc = resolveGlobalNodeImageSrc(key, imageRaw);
@@ -57,7 +57,7 @@ export default async function GlobalPage({
         })}
       </section>
       <section className="px-guest-gutter pb-20">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-[1200px]">
           <CtaLink href="/business">{t("cta.partner")}</CtaLink>
         </div>
       </section>

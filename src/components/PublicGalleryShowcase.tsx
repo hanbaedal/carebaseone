@@ -172,6 +172,7 @@ export function PublicGalleryShowcase({
                       mediaSlug={item.slug}
                       alt=""
                       fill
+                      variant="thumb"
                       className="object-cover"
                     />
                   )}

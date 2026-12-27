@@ -13,5 +13,5 @@ export function PublicGalleryImage({
   alt: string;
   className?: string;
 }) {
-  return <MediaAwareImage src={src} mediaSlug={slug} alt={alt} className={className} />;
+  return <MediaAwareImage src={src} mediaSlug={slug} alt={alt} className={className} variant="thumb" />;
 }

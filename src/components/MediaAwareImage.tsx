@@ -1,6 +1,7 @@
 "use client";
 
 import { cmsMediaSlugFromValue } from "@/lib/home-hero";
+import { optimizedImageSrc, type DisplayImageVariant } from "@/lib/optimized-images";
 import { useMemo, useState } from "react";
 
 export { cmsMediaSlugFromValue } from "@/lib/home-hero";
@@ -25,6 +26,7 @@ export function MediaAwareImage({
   className,
   fill,
   priority,
+  variant = "display",
 }: {
   src: string;
   mediaSlug?: string;
@@ -32,27 +34,40 @@ export function MediaAwareImage({
   className?: string;
   fill?: boolean;
   priority?: boolean;
+  variant?: DisplayImageVariant;
 }) {
   const slug = mediaSlug ?? cmsMediaSlugFromValue(src);
+  const optimized = optimizedImageSrc(src, variant);
   const chain = useMemo(() => {
-    const list = [src];
+    const list = [optimized, src];
     if (slug) list.push(...fallbacksForSlug(slug, src));
     return Array.from(new Set(list));
-  }, [src, slug]);
+  }, [optimized, src, slug]);
 
-  const [index, setIndex] = useState(0);
+  const identity = `${src}|${slug ?? ""}|${variant}`;
+  const [state, setState] = useState({ identity, index: 0 });
+  const index = state.identity === identity ? state.index : 0;
   const uri = chain[index] ?? src;
+
+  const thumb = variant === "display" ? optimizedImageSrc(src, "thumb") : uri;
+  const responsive = index === 0 && variant === "display" && uri !== src && thumb !== uri;
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={uri}
+      srcSet={responsive ? `${thumb} 800w, ${optimized} 1200w` : undefined}
+      sizes={responsive ? "(max-width: 767px) 100vw, 1200px" : undefined}
       alt={alt}
       className={fill ? `absolute inset-0 h-full w-full object-cover ${className ?? ""}` : className}
       loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       onError={() => {
-        setIndex((i) => (i + 1 < chain.length ? i + 1 : i));
+        setState((prev) => {
+          const current = prev.identity === identity ? prev.index : 0;
+          return { identity, index: current + 1 < chain.length ? current + 1 : current };
+        });
       }}
     />
   );

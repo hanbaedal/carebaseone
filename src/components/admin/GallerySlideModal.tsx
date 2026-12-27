@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { MediaAwareImage } from "@/components/MediaAwareImage";
 
 export function GallerySlideModal({
   open,
@@ -56,8 +57,13 @@ export function GallerySlideModal({
               autoPlay
             />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={current.src} alt={current.alt} className="h-full w-full object-contain" />
+            <MediaAwareImage
+              key={current.src}
+              src={current.src}
+              alt={current.alt}
+              priority
+              className="h-full w-full object-contain"
+            />
           )}
         </div>
         <p className="mt-2 text-center text-sm text-white/90">

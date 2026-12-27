@@ -20,11 +20,11 @@ export const GUEST_MAIN_SHELL = "flex-1";
 export const GUEST_PAGE_GUTTER_X = "px-guest-gutter";
 
 /** 공개 홈페이지·게스트 본문 기준 가로폭 */
-export const GUEST_CONTENT_WIDTH_PX = 1136;
-export const GUEST_CONTENT_MAX = "max-w-[1136px]";
-/** 히어로 이미지·제목 영역 — 본문과 같은 1136 프레임 */
+export const GUEST_CONTENT_WIDTH_PX = 1200;
+export const GUEST_CONTENT_MAX = "max-w-[1200px]";
+/** 히어로 이미지·제목 영역 — 본문과 같은 1200 프레임 */
 export const GUEST_HERO_FRAME = `relative isolate mx-auto w-full ${GUEST_CONTENT_MAX} overflow-hidden`;
-export const GUEST_HERO_IMAGE_SIZES = "1136px";
+export const GUEST_HERO_IMAGE_SIZES = "1200px";
 
 /** 헤더 hover 서브메뉴 — 한글 6자 + 좌우 px-4(2rem), 긴 라벨은 w-max로 확장 */
 export const HEADER_SUBMENU_PANEL =
@@ -47,7 +47,7 @@ export const SITEMAP_NAV_GRID =
 
 /** 사이트맵 페이지 — lg만 세로 밀도 최대(노트북 한 화면), xl·2xl은 여유 */
 export const SITEMAP_PAGE =
-  "mx-auto w-full max-w-7xl space-y-2 px-guest-gutter py-3 sm:space-y-3 sm:py-4 lg:max-w-[96rem] lg:space-y-1.5 lg:py-2.5 xl:space-y-4 xl:py-6 2xl:space-y-6 2xl:py-8";
+  "mx-auto w-full max-w-[1200px] space-y-2 px-guest-gutter py-3 sm:space-y-3 sm:py-4 lg:space-y-1.5 lg:py-2.5 xl:space-y-4 xl:py-6 2xl:space-y-6 2xl:py-8";
 
 export const SITEMAP_SECTION_TITLE =
   "text-[11px] font-semibold leading-none tracking-wide text-brand-ink sm:text-[13px] lg:text-[12px] xl:text-sm xl:leading-normal 2xl:text-base";

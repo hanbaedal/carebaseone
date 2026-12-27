@@ -9,6 +9,7 @@ import { getDatabase } from "@/lib/mongodb";
 import { resolveMediaDiskPath } from "@/lib/media-storage";
 import { getActiveStaff } from "@/lib/admin-access";
 import { createReadStream } from "node:fs";
+import { getOptimizedMediaImage } from "@/lib/media-image-optimize";
 import { Readable } from "node:stream";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 const BUCKET = "archiveFiles";
 
 /** 공개 게시(published) + 일반 공개(audience=public) 파일만 CDN·브라우저 캐시 허용 */
-const PUBLIC_CACHE = "public, max-age=3600";
+const PUBLIC_CACHE = "public, max-age=86400, stale-while-revalidate=86400";
 /** 회원 전용·비공개(스태프 미리보기) 파일은 어떤 캐시에도 남기지 않음 */
 const PRIVATE_CACHE = "private, no-store";
 
@@ -148,7 +149,8 @@ export async function GET(
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
-    const staff = await getActiveStaff();
+    const isPublicAsset = Boolean(doc.published && doc.audience === "public");
+    const staff = isPublicAsset ? null : await getActiveStaff();
     if (!doc.published && !staff) {
       return NextResponse.json({ error: "not found" }, { status: 404 });
     }
@@ -162,8 +164,24 @@ export async function GET(
 
     const rangeHeader = request.headers.get("range");
     const mime = doc.mime || "application/octet-stream";
-    const isPublicAsset = doc.published && doc.audience === "public";
     const cacheControl = isPublicAsset ? PUBLIC_CACHE : PRIVATE_CACHE;
+
+    const variant = new URL(request.url).searchParams.get("variant");
+    if (variant === "thumb" || variant === "display") {
+      const optimized = await getOptimizedMediaImage(doc, variant);
+      if (optimized) {
+        const fileName = `${(doc.fileName || slug).replace(/\.[^.]+$/, "")}.webp`;
+        return new NextResponse(new Uint8Array(optimized), {
+          status: 200,
+          headers: {
+            "Content-Type": "image/webp",
+            "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+            "Content-Length": String(optimized.length),
+            "Cache-Control": cacheControl,
+          },
+        });
+      }
+    }
 
     // GridFS first for uploads — Render 등에서 public/media 미러는 인스턴스마다 없을 수 있음
     if (doc.storage === "gridfs" && doc.gridFsId) {

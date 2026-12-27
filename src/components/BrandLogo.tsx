@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { optimizedImageSrc } from "@/lib/optimized-images";
 
 export function BrandLogo({ className = "" }: { className?: string }) {
   return (
     <Link href="/" className={`inline-flex shrink-0 items-center ${className}`}>
       <Image
-        src="/logo.png"
+        src={optimizedImageSrc("/logo.png")}
         alt="CAREBASE"
         width={240}
         height={72}
