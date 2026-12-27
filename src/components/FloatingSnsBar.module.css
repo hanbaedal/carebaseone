@@ -1,0 +1,63 @@
+.bar {
+  position: fixed;
+  z-index: 45;
+  top: 45%;
+  right: max(0.75rem, calc((100vw - min(100vw, 1200px)) / 2 + 0.75rem));
+  display: grid;
+  gap: 0.55rem;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 18px #0f2a222e;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.button:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 10px 20px #0f2a223d;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    top: auto;
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 480px) {
+  .bar {
+    top: auto;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}
