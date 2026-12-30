@@ -10,7 +10,7 @@
     "greeting": "致辞",
     "features": "公司竞争力",
     "technology": "技术",
-    "solution": "方案",
+    "solution": "事业领域",
     "product": "产品",
     "healthFood": "健康食品",
     "generalFood": "一般食品",
@@ -64,7 +64,7 @@
     "subNavLabel": "子菜单"
   },
   "cta": {
-    "solutions": "了解方案",
+    "solutions": "了解事业领域",
     "products": "了解产品",
     "partner": "事业合作咨询",
     "inquire": "咨询",
@@ -294,7 +294,7 @@
     }
   },
   "solution": {
-    "kicker": "02 方案",
+    "kicker": "02 事业领域",
     "title": "多样的健康方案",
     "lede": "每个人需要的健康不同，因此我们在同一平台连接技术、产品与生活方案。",
     "items": {

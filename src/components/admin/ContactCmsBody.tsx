@@ -63,7 +63,7 @@ export function ContactCmsBody({
           <div className="flex flex-wrap gap-3">
             {(
               [
-                { value: "consumer" as const, path: "contact.consumer", empty: "제품 · 솔루션 문의" },
+                { value: "consumer" as const, path: "contact.consumer", empty: "제품 · 사업 영역 문의" },
                 { value: "partner" as const, path: "contact.partner", empty: "파트너십 · OEM 문의" },
               ]
             ).map((opt) => (

@@ -87,7 +87,7 @@ const PRODUCT_IMAGES: CmsGalleryImageDef[] = [
   },
 ];
 
-/** 홈페이지·솔루션·글로벌 등에서 쓰는 정적 이미지 → 갤러리 등록 목록 */
+/** 홈페이지·사업 영역·글로벌 등에서 쓰는 정적 이미지 → 갤러리 등록 목록 */
 export function cmsGalleryImageDefs(): CmsGalleryImageDef[] {
   const site = (Object.keys(images) as (keyof typeof images)[]).map((key) => {
     const publicPath = images[key];

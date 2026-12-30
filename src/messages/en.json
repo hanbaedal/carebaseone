@@ -10,7 +10,7 @@
     "greeting": "Greeting",
     "features": "Competitiveness",
     "technology": "Technology",
-    "solution": "Solution",
+    "solution": "Business Areas",
     "product": "Product",
     "healthFood": "Health supplements",
     "generalFood": "General food",
@@ -64,7 +64,7 @@
     "subNavLabel": "Submenu"
   },
   "cta": {
-    "solutions": "Explore Solutions",
+    "solutions": "Explore Business Areas",
     "products": "Explore Products",
     "partner": "Business Inquiry",
     "inquire": "Inquire",
@@ -294,7 +294,7 @@
     }
   },
   "solution": {
-    "kicker": "02 Solution",
+    "kicker": "02 Business Areas",
     "title": "Different health, different solutions",
     "lede": "Because each person needs different health support, we connect technology, products, and life solutions on one platform.",
     "items": {

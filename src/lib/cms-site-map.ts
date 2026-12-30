@@ -23,7 +23,7 @@ const LABELS: Record<string, string> = {
   about: "회사소개",
   greeting: "인사말",
   features: "회사경쟁력",
-  solution: "솔루션",
+  solution: "사업 영역",
   global: "글로벌",
   business: "사업협력",
   product: "제품",

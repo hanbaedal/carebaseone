@@ -61,7 +61,7 @@ export function resolveCmsVisualBody({
         cardMeta={{
           greeting: { label: "인사말" },
           features: { label: "회사경쟁력" },
-          solution: { label: "솔루션" },
+          solution: { label: "사업 영역" },
           global: { label: "글로벌" },
           business: { label: "사업협력" },
         }}

@@ -24,7 +24,7 @@ export const contentSections = [
   { key: "about", label: "회사소개" },
   { key: "aboutGreeting", label: "인사말" },
   { key: "aboutFeatures", label: "회사경쟁력" },
-  { key: "solution", label: "솔루션" },
+  { key: "solution", label: "사업 영역" },
   { key: "global", label: "글로벌" },
   { key: "business", label: "사업협력" },
   { key: "product", label: "제품" },
@@ -75,8 +75,38 @@ const LEGACY_FEATURE_LABELS: Record<Locale, { path: string; from: string; to: st
   ],
 };
 
-/** 메뉴 이름이 예전 기본값으로 저장된 경우에만 새 이름으로 바꿉니다. */
-export async function repairLegacyFeatureLabels() {
+const LEGACY_SOLUTION_LABELS: Record<Locale, { path: string; from: string; to: string }[]> = {
+  ko: [],
+  en: [
+    { path: "nav.solution", from: "Solution", to: "Business Areas" },
+    { path: "cta.solutions", from: "Explore Solutions", to: "Explore Business Areas" },
+    { path: "solution.kicker", from: "02 Solution", to: "02 Business Areas" },
+  ],
+  zh: [
+    { path: "nav.solution", from: "方案", to: "事业领域" },
+    { path: "cta.solutions", from: "了解方案", to: "了解事业领域" },
+    { path: "solution.kicker", from: "02 方案", to: "02 事业领域" },
+  ],
+};
+
+function replaceLegacySolutionText(value: Json): { value: Json; changed: boolean } {
+  if (typeof value === "string") {
+    if (!value.includes("솔루션")) return { value, changed: false };
+    return { value: value.replaceAll("솔루션", "사업 영역"), changed: true };
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { value, changed: false };
+  let changed = false;
+  const next: { [key: string]: Json } = {};
+  for (const [key, child] of Object.entries(value)) {
+    const replaced = replaceLegacySolutionText(child);
+    next[key] = replaced.value;
+    if (replaced.changed) changed = true;
+  }
+  return { value: next, changed };
+}
+
+/** 저장된 예전 메뉴 이름을 현재 이름으로 바꿉니다. */
+export async function repairLegacyMenuLabels() {
   if (!process.env.MONGODB_URI) return;
   try {
     await ensureIndexes();
@@ -87,9 +117,16 @@ export async function repairLegacyFeatureLabels() {
       if (!doc?.messages) continue;
       const messages = structuredClone(doc.messages);
       let localeChanged = false;
-      for (const item of LEGACY_FEATURE_LABELS[locale]) {
+      for (const item of [...LEGACY_FEATURE_LABELS[locale], ...LEGACY_SOLUTION_LABELS[locale]]) {
         if (getPath(messages, item.path) === item.from) {
           setPath(messages, item.path, item.to);
+          localeChanged = true;
+        }
+      }
+      if (locale === "ko") {
+        const replaced = replaceLegacySolutionText(messages);
+        if (replaced.changed) {
+          Object.assign(messages, replaced.value);
           localeChanged = true;
         }
       }
