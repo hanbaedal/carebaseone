@@ -559,16 +559,15 @@ export function CmsVisualEditor({
                 <button
                   type="button"
                   onClick={openBackgroundPicker}
-                  className="relative mt-2 block aspect-[16/9] w-full overflow-hidden rounded-md border border-ink/10 bg-brand-ink"
+                  className="relative mt-2 block w-full overflow-hidden rounded-md border border-brand-ink/30 bg-paper"
                   aria-label="선택한 배경 이미지"
                 >
                   <MediaAwareImage
                     src={subpageHeroSrc}
                     mediaSlug={cmsMediaSlugFromValue(subpageHeroRaw)}
                     alt=""
-                    fill
                     variant="original"
-                    className="object-contain object-center"
+                    className="block h-auto w-full"
                   />
                 </button>
               ) : null}

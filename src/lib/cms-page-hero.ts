@@ -2,7 +2,7 @@ import { images } from "@/lib/site";
 import type { CmsPageDef } from "@/lib/cms-pages";
 import type { ProductLineCategory } from "@/lib/product-categories";
 import { productCategoryImagePath, resolveHubBlockImageSrc } from "@/lib/hub-media";
-import { resolveHeroImageSrc } from "@/lib/home-hero";
+import { resolveAboutHeroSrc, resolveHeroImageSrc } from "@/lib/home-hero";
 import { sectionHeroImagePath } from "@/lib/cms-typography";
 
 const HERO_IMAGE_BY_KEY: Record<string, string> = {
@@ -45,6 +45,7 @@ export function resolveCmsPageHeroSrc(
   productCategory?: ProductLineCategory | null,
 ) {
   const raw = resolveCmsPageHeroRaw(section, values, productCategory);
+  if (pageKey === "about") return resolveAboutHeroSrc(raw, cmsPageHeroImage(pageKey));
   if (raw) return resolveHeroImageSrc(raw);
   return cmsPageHeroImage(pageKey);
 }

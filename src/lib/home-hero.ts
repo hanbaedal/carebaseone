@@ -38,6 +38,20 @@ export function resolveHeroImageSrc(heroImage: string | undefined) {
   return `/api/media/${raw}`;
 }
 
+/** 회사소개 배경으로 쓰인 도식. 화살표에 가려진 국가명을 복원한 파일입니다. */
+export const ABOUT_HERO_FIXED_SRC = "/images/site/about-hero.png";
+const ABOUT_HERO_MEDIA_SLUG = "gallery-my9tqhd0-3jhhu";
+
+export function resolveAboutHeroSrc(heroImage: string | undefined, fallback: string) {
+  const raw = (heroImage ?? "").trim();
+  if (!raw) return fallback;
+  const slug = cmsMediaSlugFromValue(raw);
+  if (slug === ABOUT_HERO_MEDIA_SLUG || raw.includes(ABOUT_HERO_MEDIA_SLUG)) {
+    return ABOUT_HERO_FIXED_SRC;
+  }
+  return resolveHeroImageSrc(raw);
+}
+
 /** CMS 100% = 디자인 기준(코드 반응형·clamp 없음) */
 export const HOME_SCALE_MIN = 50;
 export const HOME_SCALE_MAX = 300;

@@ -8,6 +8,7 @@ import {
   homeKickerFontSizeFluid,
   homeLedeFontSizeFluid,
   parseHomeScale,
+  resolveAboutHeroSrc,
   resolveHeroImageSrc,
   resolveHomeFontFamily,
   resolveHomeTextColorHex,
@@ -44,8 +45,12 @@ export async function CmsSectionHero({
   const t = await getTranslations(section);
 
   const heroRaw = t("heroImage");
-  const heroSrc = heroRaw?.trim() ? resolveHeroImageSrc(heroRaw) : imageFallback;
   const sharpHero = section === "about";
+  const heroSrc = sharpHero
+    ? resolveAboutHeroSrc(heroRaw, imageFallback)
+    : heroRaw?.trim()
+      ? resolveHeroImageSrc(heroRaw)
+      : imageFallback;
 
   function styleFor(key: HeroTextKey | "body") {
     const textPath = `${section}.${key}`;
@@ -65,6 +70,50 @@ export async function CmsSectionHero({
   const title = copy?.title ?? t("title");
   const lede = showLede ? (copy?.lede ?? t("lede")) : "";
 
+  const hasHeroText = Boolean(kicker.trim() || title.trim() || (showLede && lede.trim()));
+
+  if (sharpHero) {
+    return (
+      <section className="bg-paper">
+        <div className="relative mx-auto w-full max-w-[1200px] bg-paper">
+          <MediaAwareImage
+            src={heroSrc}
+            mediaSlug={cmsMediaSlugFromValue(heroRaw)}
+            alt=""
+            priority
+            variant="original"
+            className="block h-auto w-full border border-brand-ink/30"
+          />
+          {hasHeroText ? (
+            <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end px-guest-gutter pb-8 pt-10">
+              {kicker.trim() ? (
+                <p className="font-semibold tracking-[0.22em]" style={styleFor("kicker")}>
+                  {kicker}
+                </p>
+              ) : null}
+              {title.trim() ? (
+                <h1
+                  className="mt-4 max-w-3xl whitespace-pre-line font-display leading-tight"
+                  style={styleFor("title")}
+                >
+                  {title}
+                </h1>
+              ) : null}
+              {showLede && lede.trim() ? (
+                <p
+                  className="mt-6 max-w-4xl whitespace-pre-line text-left leading-8"
+                  style={styleFor("lede")}
+                >
+                  {lede}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="bg-paper">
       <div className={`${GUEST_HERO_FRAME} min-h-[56vh] bg-brand-ink text-white`}>
@@ -74,16 +123,9 @@ export async function CmsSectionHero({
           alt=""
           fill
           priority
-          variant={sharpHero ? "original" : "display"}
-          className={
-            sharpHero
-              ? "object-contain object-center"
-              : "object-cover object-center opacity-55"
-          }
+          className="object-cover object-center opacity-55"
         />
-        {sharpHero ? null : (
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
-        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
         <div className="relative flex min-h-[56vh] w-full flex-col justify-end px-guest-gutter pb-16 pt-28">
           <p className="font-semibold tracking-[0.22em]" style={styleFor("kicker")}>
             {kicker}

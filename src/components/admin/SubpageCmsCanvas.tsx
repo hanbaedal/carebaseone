@@ -69,18 +69,22 @@ export function SubpageCmsCanvas({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <section className="bg-paper">
           <div
-            className={`${GUEST_HERO_FRAME} bg-brand-ink text-white ${publicHero ? "min-h-[56vh]" : "min-h-[42vh]"}`}
+            className={
+              sharpHero
+                ? "relative mx-auto w-full max-w-[1200px] bg-paper"
+                : `${GUEST_HERO_FRAME} bg-brand-ink text-white ${publicHero ? "min-h-[56vh]" : "min-h-[42vh]"}`
+            }
           >
           <MediaAwareImage
             src={heroSrc}
             mediaSlug={cmsMediaSlugFromValue(heroImageRaw)}
             alt=""
-            fill
+            fill={!sharpHero}
             priority
             variant={sharpHero ? "original" : "display"}
             className={
               sharpHero
-                ? "object-contain object-center"
+                ? "block h-auto w-full border border-brand-ink/30"
                 : "object-cover object-center opacity-55"
             }
           />
@@ -95,9 +99,11 @@ export function SubpageCmsCanvas({
           />
           <div
             className={`relative z-[2] flex w-full flex-col justify-end ${
-              publicHero
-                ? "min-h-[56vh] px-guest-gutter pb-16 pt-28"
-                : "min-h-[42vh] px-6 pb-12 pt-20"
+              sharpHero
+                ? "absolute inset-x-0 bottom-0 px-guest-gutter pb-8 pt-10"
+                : publicHero
+                  ? "min-h-[56vh] px-guest-gutter pb-16 pt-28"
+                  : "min-h-[42vh] px-6 pb-12 pt-20"
             }`}
           >
             {hero.kicker ? (
