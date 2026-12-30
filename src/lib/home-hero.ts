@@ -39,7 +39,7 @@ export function resolveHeroImageSrc(heroImage: string | undefined) {
 }
 
 /** 회사소개 배경으로 쓰인 도식. 화살표에 가려진 국가명을 복원한 파일입니다. */
-export const ABOUT_HERO_FIXED_SRC = "/images/site/about-hero.png";
+export const ABOUT_HERO_FIXED_SRC = "/images/site/about-hero.png?v=4";
 const ABOUT_HERO_MEDIA_SLUG = "gallery-my9tqhd0-3jhhu";
 
 export function resolveAboutHeroSrc(heroImage: string | undefined, fallback: string) {
