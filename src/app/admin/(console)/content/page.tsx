@@ -13,7 +13,7 @@ const notices: Record<string, string> = {
 
 const pageLabels: Record<string, string> = {
   greeting: "인사말",
-  features: "회사특징",
+  features: "회사경쟁력",
   "health-food": "건강식품",
   "general-food": "일반식품",
   cosmetics: "화장품",

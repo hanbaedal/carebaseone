@@ -27,7 +27,7 @@ export const adminMenuGroups: AdminMenuGroup[] = [
       { href: "", label: "회사소개", heading: true },
       { href: "/admin/cms?page=about", label: "회사소개(허브)" },
       { href: "/admin/cms?page=greeting", label: "인사말" },
-      { href: "/admin/cms?page=features", label: "회사특징" },
+      { href: "/admin/cms?page=features", label: "회사경쟁력" },
       { href: "/admin/cms?page=solution", label: "솔루션" },
       { href: "/admin/cms?page=global", label: "글로벌" },
       { href: "/admin/cms?page=business", label: "사업협력" },

@@ -8,7 +8,7 @@
     "home": "HOME",
     "about": "About",
     "greeting": "Greeting",
-    "features": "Features",
+    "features": "Competitiveness",
     "technology": "Technology",
     "solution": "Solution",
     "product": "Product",
@@ -195,7 +195,7 @@
     "title": "Connecting a healthier tomorrow",
     "body": "Welcome to CAREBASE Co., Ltd.\n\nWe help nitric oxide metabolite research meet daily life through products and solutions. We share verifiable materials and grow global opportunities with partners.\n\nThank you for joining us in building a healthier tomorrow.",
     "sign": "CAREBASE Co., Ltd.",
-    "ctaFeatures": "Company features",
+    "ctaFeatures": "Our competitiveness",
     "ctaContact": "Contact",
     "footerBg": "white",
     "footerText": "",
@@ -211,7 +211,7 @@
     "bodyColor": "black"
   },
   "aboutFeatures": {
-    "kicker": "Features",
+    "kicker": "Competitiveness",
     "title": "What CAREBASE does",
     "lede": "Technology, products, and global business connecting on one platform is the CAREBASE way.",
     "items": {

@@ -77,7 +77,7 @@ export const CMS_PAGES: CmsPageDef[] = [
       "about.title": "허브 제목",
       "about.lede": "허브 소개",
       "about.hubCards.greeting.image": "인사말 카드 이미지",
-      "about.hubCards.features.image": "회사특징 카드 이미지",
+      "about.hubCards.features.image": "회사경쟁력 카드 이미지",
       "about.hubCards.solution.image": "솔루션 카드 이미지",
       "about.hubCards.global.image": "글로벌 카드 이미지",
       "about.hubCards.business.image": "사업협력 카드 이미지",
@@ -99,7 +99,7 @@ export const CMS_PAGES: CmsPageDef[] = [
   },
   {
     key: "features",
-    label: "회사특징",
+    label: "회사경쟁력",
     preview: "/ko/about/features",
     section: "aboutFeatures",
     tab: "submenu",

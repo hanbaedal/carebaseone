@@ -23,7 +23,7 @@ export const contentSections = [
   { key: "nav", label: "메뉴" },
   { key: "about", label: "회사소개" },
   { key: "aboutGreeting", label: "인사말" },
-  { key: "aboutFeatures", label: "회사특징" },
+  { key: "aboutFeatures", label: "회사경쟁력" },
   { key: "solution", label: "솔루션" },
   { key: "global", label: "글로벌" },
   { key: "business", label: "사업협력" },
@@ -55,6 +55,55 @@ export type KoCmsField = {
 
 export function clearCmsCache() {
   if (cmsMsgCache.cmsCache) cmsMsgCache.cmsCache.at = 0;
+}
+
+const LEGACY_FEATURE_LABELS: Record<Locale, { path: string; from: string; to: string }[]> = {
+  ko: [
+    { path: "nav.features", from: "회사특징", to: "회사경쟁력" },
+    { path: "aboutFeatures.kicker", from: "회사특징", to: "회사경쟁력" },
+    { path: "aboutGreeting.ctaFeatures", from: "회사특징 보기", to: "회사경쟁력 보기" },
+  ],
+  en: [
+    { path: "nav.features", from: "Features", to: "Competitiveness" },
+    { path: "aboutFeatures.kicker", from: "Features", to: "Competitiveness" },
+    { path: "aboutGreeting.ctaFeatures", from: "Company features", to: "Our competitiveness" },
+  ],
+  zh: [
+    { path: "nav.features", from: "公司特点", to: "公司竞争力" },
+    { path: "aboutFeatures.kicker", from: "公司特点", to: "公司竞争力" },
+    { path: "aboutGreeting.ctaFeatures", from: "公司特点", to: "公司竞争力" },
+  ],
+};
+
+/** 메뉴 이름이 예전 기본값으로 저장된 경우에만 새 이름으로 바꿉니다. */
+export async function repairLegacyFeatureLabels() {
+  if (!process.env.MONGODB_URI) return;
+  try {
+    await ensureIndexes();
+    const collection = await contents();
+    let changed = false;
+    for (const locale of ["ko", "en", "zh"] as const) {
+      const doc = await collection.findOne({ locale });
+      if (!doc?.messages) continue;
+      const messages = structuredClone(doc.messages);
+      let localeChanged = false;
+      for (const item of LEGACY_FEATURE_LABELS[locale]) {
+        if (getPath(messages, item.path) === item.from) {
+          setPath(messages, item.path, item.to);
+          localeChanged = true;
+        }
+      }
+      if (!localeChanged) continue;
+      await collection.updateOne(
+        { locale },
+        { $set: { messages, ...mongoUpdated(), updatedBy: "CAREBASE" } },
+      );
+      changed = true;
+    }
+    if (changed) clearCmsCache();
+  } catch (err) {
+    console.warn("[CAREBASE menu labels]", err instanceof Error ? err.message : err);
+  }
 }
 
 async function overrides(locale: Locale) {

@@ -8,7 +8,7 @@
     "home": "首页",
     "about": "公司介绍",
     "greeting": "致辞",
-    "features": "公司特点",
+    "features": "公司竞争力",
     "technology": "技术",
     "solution": "方案",
     "product": "产品",
@@ -195,7 +195,7 @@
     "title": "连接更健康的明天",
     "body": "欢迎访问 CAREBASE。\n\n我们以一氧化氮代谢体技术为基础，让研究与产品、方案走进日常生活，并与伙伴一起拓展全球机会。\n\n感谢您与我们一起创造更健康的明天。",
     "sign": "株式会社 CAREBASE",
-    "ctaFeatures": "公司特点",
+    "ctaFeatures": "公司竞争力",
     "ctaContact": "联系我们",
     "footerBg": "white",
     "footerText": "",
@@ -211,7 +211,7 @@
     "bodyColor": "black"
   },
   "aboutFeatures": {
-    "kicker": "公司特点",
+    "kicker": "公司竞争力",
     "title": "CAREBASE 做什么",
     "lede": "技术、产品与全球事业在同一平台连接，是 CAREBASE 的特点。",
     "items": {

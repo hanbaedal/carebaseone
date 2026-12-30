@@ -60,7 +60,7 @@ export function resolveCmsVisualBody({
         blocks={ABOUT_HUB_BLOCKS}
         cardMeta={{
           greeting: { label: "인사말" },
-          features: { label: "회사특징" },
+          features: { label: "회사경쟁력" },
           solution: { label: "솔루션" },
           global: { label: "글로벌" },
           business: { label: "사업협력" },
