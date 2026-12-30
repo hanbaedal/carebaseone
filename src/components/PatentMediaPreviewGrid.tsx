@@ -1,11 +1,14 @@
 "use client";
 
 import { MediaAwareImage } from "@/components/MediaAwareImage";
+import { PdfCardThumb } from "@/components/PdfCardThumb";
+import { PdfPageCanvas } from "@/components/PdfPageCanvas";
 import {
   mediaAbsoluteHref,
   officeOnlineEmbedSrc,
   type MediaPreviewMode,
 } from "@/lib/media-preview-shared";
+import type { PdfZoom } from "@/lib/pdf-document";
 import { siteUrl } from "@/lib/site";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -18,13 +21,6 @@ export type PatentPreviewItem = {
   previewMode: MediaPreviewMode;
   fileLabel: string;
 };
-
-type PdfZoom = "page-fit" | "page-width" | "100" | "125" | "150";
-
-function pdfViewerSrc(href: string, page: number, zoom: PdfZoom) {
-  const zoomParam = zoom === "page-fit" ? "page-fit" : zoom === "page-width" ? "page-width" : zoom;
-  return `${href}#page=${page}&zoom=${zoomParam}&toolbar=0&navpanes=0&scrollbar=1&view=Fit`;
-}
 
 function DocumentThumbPlaceholder({ fileLabel }: { fileLabel: string }) {
   return (
@@ -39,7 +35,7 @@ function DocumentThumbPlaceholder({ fileLabel }: { fileLabel: string }) {
 const cardEmbedClassName =
   "pointer-events-none absolute left-0 top-0 h-[115%] w-full origin-top scale-[1.08] border-0 bg-white";
 
-/** 목록 카드 — 클릭 전 첫 화면 미리보기(다운로드 유발 원본 URL iframe 금지) */
+/** 목록 카드 — PDF는 첫 페이지 이미지, 나머지는 기존 미리보기 */
 function CardFirstPagePreview({ item }: { item: PatentPreviewItem }) {
   const officeSrc =
     item.previewMode === "office"
@@ -60,14 +56,7 @@ function CardFirstPagePreview({ item }: { item: PatentPreviewItem }) {
   }
 
   if (item.previewMode === "pdf") {
-    return (
-      <iframe
-        title={item.title}
-        src={`${item.href}#page=1&toolbar=0&navpanes=0&scrollbar=0`}
-        className={cardEmbedClassName}
-        tabIndex={-1}
-      />
-    );
+    return <PdfCardThumb href={item.href} title={item.title} />;
   }
 
   if (item.previewMode === "office" && officeSrc) {
@@ -100,7 +89,9 @@ export function PatentMediaPreviewGrid({
 }) {
   const [active, setActive] = useState<PatentPreviewItem | null>(null);
   const [pdfPage, setPdfPage] = useState(1);
+  const [pdfPageCount, setPdfPageCount] = useState(1);
   const [pdfZoom, setPdfZoom] = useState<PdfZoom>("page-fit");
+  const [pdfFailed, setPdfFailed] = useState(false);
   const [imageScale, setImageScale] = useState(100);
 
   const officeEmbedSrc = useMemo(() => {
@@ -109,11 +100,17 @@ export function PatentMediaPreviewGrid({
   }, [active]);
 
   const close = useCallback(() => setActive(null), []);
+  const handlePdfPageCount = useCallback((count: number) => {
+    setPdfPageCount(count);
+    setPdfPage((page) => Math.min(Math.max(1, page), count));
+  }, []);
 
   const openItem = useCallback((item: PatentPreviewItem) => {
     setActive(item);
     setPdfPage(1);
+    setPdfPageCount(1);
     setPdfZoom("page-fit");
+    setPdfFailed(false);
     setImageScale(100);
   }, []);
 
@@ -204,12 +201,27 @@ export function PatentMediaPreviewGrid({
                   onClick={() => setPdfZoom("page-width")}
                 />
                 <ZoomButton active={pdfZoom === "100"} label={labels.zoomActual} onClick={() => setPdfZoom("100")} />
-                <ZoomButton label={labels.zoomOut} onClick={() => setPdfZoom((z) => (z === "150" ? "125" : z === "125" ? "100" : "100"))} />
-                <ZoomButton label={labels.zoomIn} onClick={() => setPdfZoom((z) => (z === "100" ? "125" : z === "125" ? "150" : "150"))} />
+                <ZoomButton
+                  label={labels.zoomOut}
+                  onClick={() =>
+                    setPdfZoom((z) => (z === "150" ? "125" : z === "125" ? "100" : z === "100" ? "page-fit" : z))
+                  }
+                />
+                <ZoomButton
+                  label={labels.zoomIn}
+                  onClick={() =>
+                    setPdfZoom((z) =>
+                      z === "page-fit" || z === "page-width" ? "100" : z === "100" ? "125" : "150",
+                    )
+                  }
+                />
                 <span className="mx-1 hidden h-4 w-px bg-line sm:inline" />
                 <ZoomButton label={labels.prevPage} onClick={() => setPdfPage((p) => Math.max(1, p - 1))} />
                 <span className="text-xs text-brand-ink/55">{labels.pageLabel.replace("{n}", String(pdfPage))}</span>
-                <ZoomButton label={labels.nextPage} onClick={() => setPdfPage((p) => p + 1)} />
+                <ZoomButton
+                  label={labels.nextPage}
+                  onClick={() => setPdfPage((p) => Math.min(pdfPageCount, p + 1))}
+                />
               </div>
             ) : active.previewMode === "image" ? (
               <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line bg-paper/80 px-3 py-2 sm:gap-2 sm:px-4">
@@ -240,12 +252,21 @@ export function PatentMediaPreviewGrid({
                   </div>
                 </div>
               ) : active.previewMode === "pdf" ? (
-                <iframe
-                  key={`${active.slug}-${pdfPage}-${pdfZoom}`}
-                  title={active.title}
-                  src={pdfViewerSrc(active.href, pdfPage, pdfZoom)}
-                  className="absolute inset-0 h-full w-full border-0 bg-white"
-                />
+                pdfFailed ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+                    <DocumentThumbPlaceholder fileLabel={active.fileLabel} />
+                    <p className="max-w-md text-sm leading-relaxed text-brand-ink/65">{labels.noPreview}</p>
+                  </div>
+                ) : (
+                  <PdfPageCanvas
+                    href={active.href}
+                    page={pdfPage}
+                    zoom={pdfZoom}
+                    className="absolute inset-0 overflow-auto p-2"
+                    onPageCount={handlePdfPageCount}
+                    onError={() => setPdfFailed(true)}
+                  />
+                )
               ) : active.previewMode === "office" && officeEmbedSrc ? (
                 <iframe
                   key={active.slug}

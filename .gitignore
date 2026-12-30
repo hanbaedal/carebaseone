@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# pdf.js worker and font files copied from node_modules
+/public/pdfjs
+
 # production
 /build
 
