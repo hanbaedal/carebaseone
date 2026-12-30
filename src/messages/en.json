@@ -12,11 +12,11 @@
     "technology": "Technology",
     "solution": "Business Areas",
     "product": "Product",
-    "healthFood": "Health supplements",
-    "generalFood": "General food",
+    "healthFood": "Food & Health Drinks",
+    "generalFood": "Body Care",
     "cosmetics": "Cosmetics",
-    "patch": "Patch",
-    "healthPlatform": "Health platform",
+    "patch": "Healthcare Patch",
+    "healthPlatform": "Functional Ingredients",
     "global": "Global",
     "business": "Partnership",
     "patents": "Patents",
@@ -116,7 +116,7 @@
         "num": "02",
         "title": "PRODUCT",
         "ko": "Everyday products",
-        "text": "Patches, drinks, health foods, and cosmetics."
+        "text": "Healthcare patches, body care, cosmetics, and food and health drinks."
       },
       "solution": {
         "num": "03",
@@ -221,7 +221,7 @@
       },
       "product": {
         "title": "Everyday products",
-        "text": "Health supplements, general food, cosmetics, patches, and a health platform."
+        "text": "Healthcare patches, body care, cosmetics, food and health drinks, and functional ingredients."
       },
       "global": {
         "title": "Global links",
@@ -340,13 +340,13 @@
   "product": {
     "kicker": "03 Product",
     "title": "A health platform for living",
-    "lede": "Health food, daily food, cosmetics, patches, and platform lines introduced with technical materials in one place.",
+    "lede": "Healthcare patch, body care, cosmetics, food and health drink, and functional ingredient lines introduced with technical materials in one place.",
     "note": "Spec sheets and test reports open from each card or the archive. The member store accepts order requests only after approval (no checkout yet).",
     "proofLink": "Research & clinical",
     "certLink": "Certifications",
     "categories": {
       "healthFood": {
-        "title": "Health supplements",
+        "title": "Food & Health Drinks",
         "text": "Foods built from ingredients found in nature.",
         "items": "Ddatdureup · Yukmisonghwa",
         "titleFont": "gothic",
@@ -355,7 +355,7 @@
         "image": ""
       },
       "generalFood": {
-        "title": "General food",
+        "title": "Body Care",
         "text": "Everyday food products.",
         "items": "Happy N:O · Saengmaeksan · Ssanghwatang",
         "titleFont": "gothic",
@@ -373,7 +373,7 @@
         "image": ""
       },
       "patch": {
-        "title": "Patch",
+        "title": "Healthcare Patch",
         "text": "Patches that sit lightly in daily life and sport.",
         "items": "Bio Healing patch line",
         "titleFont": "gothic",
@@ -382,7 +382,7 @@
         "image": ""
       },
       "healthPlatform": {
-        "title": "Health management platform",
+        "title": "Functional Ingredients",
         "text": "Services and data that connect daily health.",
         "items": "CAREBASE health platform",
         "titleFont": "gothic",
@@ -406,12 +406,12 @@
     "catalog": {
       "ddaturip": {
         "title": "Ddatdureup",
-        "summary": "Health food line — contact or archive for details.",
+        "summary": "Food and health drink line — contact or archive for details.",
         "image": ""
       },
       "yukmi-songhwa": {
         "title": "Yukmisonghwa",
-        "summary": "Health food line — contact or archive for details.",
+        "summary": "Food and health drink line — contact or archive for details.",
         "image": ""
       },
       "happy-no": {
@@ -421,12 +421,12 @@
       },
       "saengmaeksan": {
         "title": "Saengmaeksan",
-        "summary": "General food line.",
+        "summary": "Body care line.",
         "image": ""
       },
       "ssanghwatang": {
         "title": "Ssanghwatang",
-        "summary": "General food line.",
+        "summary": "Body care line.",
         "image": ""
       },
       "jaryeon-cushion": {
@@ -531,19 +531,19 @@
       },
       "ddaturip": {
         "title": "Ddatdureup",
-        "summary": "Health food line — contact or archive for details."
+        "summary": "Food and health drink line — contact or archive for details."
       },
       "yukmi-songhwa": {
         "title": "Yukmisonghwa",
-        "summary": "Health food line — contact or archive for details."
+        "summary": "Food and health drink line — contact or archive for details."
       },
       "saengmaeksan": {
         "title": "Saengmaeksan",
-        "summary": "General food line."
+        "summary": "Body care line."
       },
       "ssanghwatang": {
         "title": "Ssanghwatang",
-        "summary": "General food line."
+        "summary": "Body care line."
       },
       "carebase-health-platform": {
         "title": "CAREBASE health platform",

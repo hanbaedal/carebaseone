@@ -1,9 +1,9 @@
 /** 제품 페이지·홈·헤더 소메뉴 표시 순서 */
 export const PRODUCT_LINE_CATEGORIES = [
-  "healthFood",
+  "patch",
   "generalFood",
   "cosmetics",
-  "patch",
+  "healthFood",
   "healthPlatform",
 ] as const;
 

@@ -75,6 +75,86 @@ const LEGACY_FEATURE_LABELS: Record<Locale, { path: string; from: string; to: st
   ],
 };
 
+const LEGACY_PRODUCT_LABELS: Record<Locale, { path: string; from: string; to: string }[]> = {
+  ko: [
+    { path: "nav.patch", from: "패치", to: "헬스케어 패치" },
+    { path: "nav.generalFood", from: "일반식품", to: "바디케어" },
+    { path: "nav.healthFood", from: "건강식품", to: "식품 및 건강음료" },
+    { path: "nav.healthPlatform", from: "건강관리플랫폼", to: "기능성 원료" },
+    { path: "nav.healthPlatform", from: "건강관리 플랫폼", to: "기능성 원료" },
+    { path: "product.categories.patch.title", from: "패치", to: "헬스케어 패치" },
+    { path: "product.categories.generalFood.title", from: "일반식품", to: "바디케어" },
+    { path: "product.categories.healthFood.title", from: "건강식품", to: "식품 및 건강음료" },
+    { path: "product.categories.healthPlatform.title", from: "건강관리플랫폼", to: "기능성 원료" },
+    { path: "product.categories.healthPlatform.title", from: "건강관리 플랫폼", to: "기능성 원료" },
+    {
+      path: "product.lede",
+      from: "건강식품·일반식품·화장품·패치·플랫폼 라인을 기술자료와 함께 한곳에서 소개합니다.",
+      to: "헬스케어 패치·바디케어·화장품·식품 및 건강음료·기능성 원료 라인을 기술자료와 함께 한곳에서 소개합니다.",
+    },
+    {
+      path: "aboutFeatures.items.product.text",
+      from: "건강식품·일반식품·화장품·패치·건강관리플랫폼으로 일상과 연결합니다.",
+      to: "헬스케어 패치·바디케어·화장품·식품 및 건강음료·기능성 원료로 일상과 연결합니다.",
+    },
+    {
+      path: "home.pillars.product.text",
+      from: "패치, 음료, 건강식품, 화장품.",
+      to: "헬스케어 패치, 바디케어, 화장품, 식품 및 건강음료.",
+    },
+  ],
+  en: [
+    { path: "nav.patch", from: "Patch", to: "Healthcare Patch" },
+    { path: "nav.generalFood", from: "General food", to: "Body Care" },
+    { path: "nav.healthFood", from: "Health supplements", to: "Food & Health Drinks" },
+    { path: "nav.healthPlatform", from: "Health platform", to: "Functional Ingredients" },
+    { path: "product.categories.patch.title", from: "Patch", to: "Healthcare Patch" },
+    { path: "product.categories.generalFood.title", from: "General food", to: "Body Care" },
+    { path: "product.categories.healthFood.title", from: "Health supplements", to: "Food & Health Drinks" },
+    { path: "product.categories.healthPlatform.title", from: "Health management platform", to: "Functional Ingredients" },
+    {
+      path: "product.lede",
+      from: "Health food, daily food, cosmetics, patches, and platform lines introduced with technical materials in one place.",
+      to: "Healthcare patch, body care, cosmetics, food and health drink, and functional ingredient lines introduced with technical materials in one place.",
+    },
+    {
+      path: "aboutFeatures.items.product.text",
+      from: "Health supplements, general food, cosmetics, patches, and a health platform.",
+      to: "Healthcare patches, body care, cosmetics, food and health drinks, and functional ingredients.",
+    },
+    {
+      path: "home.pillars.product.text",
+      from: "Patches, drinks, health foods, and cosmetics.",
+      to: "Healthcare patches, body care, cosmetics, and food and health drinks.",
+    },
+  ],
+  zh: [
+    { path: "nav.patch", from: "贴剂", to: "健康护理贴剂" },
+    { path: "nav.generalFood", from: "一般食品", to: "身体护理" },
+    { path: "nav.healthFood", from: "健康食品", to: "食品及健康饮料" },
+    { path: "nav.healthPlatform", from: "健康管理平台", to: "功能性原料" },
+    { path: "product.categories.patch.title", from: "贴剂", to: "健康护理贴剂" },
+    { path: "product.categories.generalFood.title", from: "一般食品", to: "身体护理" },
+    { path: "product.categories.healthFood.title", from: "健康食品", to: "食品及健康饮料" },
+    { path: "product.categories.healthPlatform.title", from: "健康管理平台", to: "功能性原料" },
+    {
+      path: "product.lede",
+      from: "健康食品、普通食品、化妆品、贴剂与平台系列，连同技术资料一并介绍。",
+      to: "健康护理贴剂、身体护理、化妆品、食品及健康饮料与功能性原料系列，连同技术资料一并介绍。",
+    },
+    {
+      path: "aboutFeatures.items.product.text",
+      from: "健康食品、一般食品、化妆品、贴剂与健康管理平台。",
+      to: "健康护理贴剂、身体护理、化妆品、食品及健康饮料与功能性原料。",
+    },
+    {
+      path: "home.pillars.product.text",
+      from: "贴剂、饮品、健康食品、化妆品。",
+      to: "健康护理贴剂、身体护理、化妆品、食品及健康饮料。",
+    },
+  ],
+};
+
 const LEGACY_SOLUTION_LABELS: Record<Locale, { path: string; from: string; to: string }[]> = {
   ko: [],
   en: [
@@ -117,7 +197,11 @@ export async function repairLegacyMenuLabels() {
       if (!doc?.messages) continue;
       const messages = structuredClone(doc.messages);
       let localeChanged = false;
-      for (const item of [...LEGACY_FEATURE_LABELS[locale], ...LEGACY_SOLUTION_LABELS[locale]]) {
+      for (const item of [
+        ...LEGACY_FEATURE_LABELS[locale],
+        ...LEGACY_SOLUTION_LABELS[locale],
+        ...LEGACY_PRODUCT_LABELS[locale],
+      ]) {
         if (getPath(messages, item.path) === item.from) {
           setPath(messages, item.path, item.to);
           localeChanged = true;

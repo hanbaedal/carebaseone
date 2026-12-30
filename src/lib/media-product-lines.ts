@@ -8,11 +8,11 @@ import {
 export const PRODUCT_LINE_GRID_COLUMNS = 2;
 
 export const PRODUCT_LINE_LABELS: Record<ProductLineCategory, string> = {
-  healthFood: "건강식품",
-  generalFood: "일반식품",
+  healthFood: "식품 및 건강음료",
+  generalFood: "바디케어",
   cosmetics: "화장품",
-  patch: "패치",
-  healthPlatform: "건강관리플랫폼",
+  patch: "헬스케어 패치",
+  healthPlatform: "기능성 원료",
 };
 
 export type MediaProductLines = Record<ProductLineCategory, boolean>;

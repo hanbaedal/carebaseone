@@ -14,11 +14,11 @@ const notices: Record<string, string> = {
 const pageLabels: Record<string, string> = {
   greeting: "인사말",
   features: "회사경쟁력",
-  "health-food": "건강식품",
-  "general-food": "일반식품",
+  "health-food": "식품 및 건강음료",
+  "general-food": "바디케어",
   cosmetics: "화장품",
-  patch: "패치",
-  "health-platform": "건강관리플랫폼",
+  patch: "헬스케어 패치",
+  "health-platform": "기능성 원료",
 };
 
 const previewByPage: Record<string, string> = {

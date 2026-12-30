@@ -12,11 +12,11 @@
     "technology": "기술",
     "solution": "사업 영역",
     "product": "제품",
-    "healthFood": "건강식품",
-    "generalFood": "일반식품",
+    "healthFood": "식품 및 건강음료",
+    "generalFood": "바디케어",
     "cosmetics": "화장품",
-    "patch": "패치",
-    "healthPlatform": "건강관리플랫폼",
+    "patch": "헬스케어 패치",
+    "healthPlatform": "기능성 원료",
     "global": "글로벌",
     "business": "사업협력",
     "patents": "지식재산권",
@@ -116,7 +116,7 @@
         "num": "02",
         "title": "PRODUCT",
         "ko": "일상 속 제품",
-        "text": "패치, 음료, 건강식품, 화장품."
+        "text": "헬스케어 패치, 바디케어, 화장품, 식품 및 건강음료."
       },
       "solution": {
         "num": "03",
@@ -221,7 +221,7 @@
       },
       "product": {
         "title": "생활 속 제품",
-        "text": "건강식품·일반식품·화장품·패치·건강관리플랫폼으로 일상과 연결합니다."
+        "text": "헬스케어 패치·바디케어·화장품·식품 및 건강음료·기능성 원료로 일상과 연결합니다."
       },
       "global": {
         "title": "글로벌 연결",
@@ -340,13 +340,13 @@
   "product": {
     "kicker": "03 제품",
     "title": "생활 속 건강 플랫폼",
-    "lede": "건강식품·일반식품·화장품·패치·플랫폼 라인을 기술자료와 함께 한곳에서 소개합니다.",
+    "lede": "헬스케어 패치·바디케어·화장품·식품 및 건강음료·기능성 원료 라인을 기술자료와 함께 한곳에서 소개합니다.",
     "note": "상품기술서·성분표·시험자료는 자료실과 각 제품 카드에서 열람할 수 있습니다. 회원 스토어는 승인 후 주문 신청(결제 없음)만 가능합니다.",
     "proofLink": "연구·임상 자료",
     "certLink": "인증·규제",
     "categories": {
       "healthFood": {
-        "title": "건강식품",
+        "title": "식품 및 건강음료",
         "text": "자연에서 온 원료를 담은 건강식품.",
         "items": "땃두릅 · 육미송화",
         "image": "",
@@ -355,7 +355,7 @@
         "titleColor": "black"
       },
       "generalFood": {
-        "title": "일반식품",
+        "title": "바디케어",
         "text": "일상에 곁들이는 식품.",
         "items": "Happy N:O · 생맥산 · 쌍화탕",
         "image": "",
@@ -373,7 +373,7 @@
         "titleColor": "black"
       },
       "patch": {
-        "title": "패치",
+        "title": "헬스케어 패치",
         "text": "일상과 스포츠 현장에 가볍게 더하는 패치.",
         "items": "바이오힐링 패치 라인",
         "image": "",
@@ -382,7 +382,7 @@
         "titleColor": "black"
       },
       "healthPlatform": {
-        "title": "건강관리플랫폼",
+        "title": "기능성 원료",
         "text": "데이터와 서비스로 건강을 연결하는 플랫폼.",
         "items": "CAREBASE 건강관리",
         "image": "",
@@ -406,12 +406,12 @@
     "catalog": {
       "ddaturip": {
         "title": "땃두릅",
-        "summary": "건강식품 라인. 상세는 문의·자료실을 이용해 주세요.",
+        "summary": "식품 및 건강음료 라인. 상세는 문의·자료실을 이용해 주세요.",
         "image": ""
       },
       "yukmi-songhwa": {
         "title": "육미송화",
-        "summary": "건강식품 라인. 상세는 문의·자료실을 이용해 주세요.",
+        "summary": "식품 및 건강음료 라인. 상세는 문의·자료실을 이용해 주세요.",
         "image": ""
       },
       "happy-no": {
@@ -421,12 +421,12 @@
       },
       "saengmaeksan": {
         "title": "생맥산",
-        "summary": "일반식품 라인.",
+        "summary": "바디케어 라인.",
         "image": ""
       },
       "ssanghwatang": {
         "title": "쌍화탕",
-        "summary": "일반식품 라인.",
+        "summary": "바디케어 라인.",
         "image": ""
       },
       "jaryeon-cushion": {
@@ -531,19 +531,19 @@
       },
       "ddaturip": {
         "title": "땃두릅",
-        "summary": "건강식품 라인. 상세는 문의·자료실을 이용해 주세요."
+        "summary": "식품 및 건강음료 라인. 상세는 문의·자료실을 이용해 주세요."
       },
       "yukmi-songhwa": {
         "title": "육미송화",
-        "summary": "건강식품 라인. 상세는 문의·자료실을 이용해 주세요."
+        "summary": "식품 및 건강음료 라인. 상세는 문의·자료실을 이용해 주세요."
       },
       "saengmaeksan": {
         "title": "생맥산",
-        "summary": "일반식품 라인."
+        "summary": "바디케어 라인."
       },
       "ssanghwatang": {
         "title": "쌍화탕",
-        "summary": "일반식품 라인."
+        "summary": "바디케어 라인."
       },
       "carebase-health-platform": {
         "title": "CAREBASE 건강관리플랫",

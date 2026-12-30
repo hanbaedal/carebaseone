@@ -12,11 +12,11 @@
     "technology": "技术",
     "solution": "事业领域",
     "product": "产品",
-    "healthFood": "健康食品",
-    "generalFood": "一般食品",
+    "healthFood": "食品及健康饮料",
+    "generalFood": "身体护理",
     "cosmetics": "化妆品",
-    "patch": "贴剂",
-    "healthPlatform": "健康管理平台",
+    "patch": "健康护理贴剂",
+    "healthPlatform": "功能性原料",
     "global": "全球",
     "business": "事业合作",
     "patents": "知识产权",
@@ -116,7 +116,7 @@
         "num": "02",
         "title": "PRODUCT",
         "ko": "日常中的产品",
-        "text": "贴剂、饮品、健康食品、化妆品。"
+        "text": "健康护理贴剂、身体护理、化妆品、食品及健康饮料。"
       },
       "solution": {
         "num": "03",
@@ -221,7 +221,7 @@
       },
       "product": {
         "title": "日常产品",
-        "text": "健康食品、一般食品、化妆品、贴剂与健康管理平台。"
+        "text": "健康护理贴剂、身体护理、化妆品、食品及健康饮料与功能性原料。"
       },
       "global": {
         "title": "全球连接",
@@ -340,13 +340,13 @@
   "product": {
     "kicker": "03 产品",
     "title": "生活中的健康平台",
-    "lede": "健康食品、普通食品、化妆品、贴剂与平台系列，连同技术资料一并介绍。",
+    "lede": "健康护理贴剂、身体护理、化妆品、食品及健康饮料与功能性原料系列，连同技术资料一并介绍。",
     "note": "技术书与试验资料可在产品卡片或资料室打开。会员商店需审核后提交订单申请（暂无支付）。",
     "proofLink": "研究·临床",
     "certLink": "认证·法规",
     "categories": {
       "healthFood": {
-        "title": "健康食品",
+        "title": "食品及健康饮料",
         "text": "承载自然原料的健康食品。",
         "items": "刺老芽 · 六味松花",
         "titleFont": "gothic",
@@ -355,7 +355,7 @@
         "image": ""
       },
       "generalFood": {
-        "title": "一般食品",
+        "title": "身体护理",
         "text": "日常生活中的食品。",
         "items": "Happy N:O · 生脉散 · 双和汤",
         "titleFont": "gothic",
@@ -373,7 +373,7 @@
         "image": ""
       },
       "patch": {
-        "title": "贴剂",
+        "title": "健康护理贴剂",
         "text": "轻轻加入日常与运动现场的贴剂。",
         "items": "Bio Healing 贴剂系列",
         "titleFont": "gothic",
@@ -382,7 +382,7 @@
         "image": ""
       },
       "healthPlatform": {
-        "title": "健康管理平台",
+        "title": "功能性原料",
         "text": "用数据与服务连接健康。",
         "items": "CAREBASE 健康管理",
         "titleFont": "gothic",
@@ -406,12 +406,12 @@
     "catalog": {
       "ddaturip": {
         "title": "刺老芽",
-        "summary": "健康食品系列，详情请咨询或见资料室。",
+        "summary": "食品及健康饮料系列，详情请咨询或见资料室。",
         "image": ""
       },
       "yukmi-songhwa": {
         "title": "六味松花",
-        "summary": "健康食品系列，详情请咨询或见资料室。",
+        "summary": "食品及健康饮料系列，详情请咨询或见资料室。",
         "image": ""
       },
       "happy-no": {
@@ -421,12 +421,12 @@
       },
       "saengmaeksan": {
         "title": "生脉散",
-        "summary": "一般食品系列。",
+        "summary": "身体护理系列。",
         "image": ""
       },
       "ssanghwatang": {
         "title": "双和汤",
-        "summary": "一般食品系列。",
+        "summary": "身体护理系列。",
         "image": ""
       },
       "jaryeon-cushion": {
@@ -531,19 +531,19 @@
       },
       "ddaturip": {
         "title": "刺老芽",
-        "summary": "健康食品系列，详情请咨询或见资料室。"
+        "summary": "食品及健康饮料系列，详情请咨询或见资料室。"
       },
       "yukmi-songhwa": {
         "title": "六味松花",
-        "summary": "健康食品系列，详情请咨询或见资料室。"
+        "summary": "食品及健康饮料系列，详情请咨询或见资料室。"
       },
       "saengmaeksan": {
         "title": "生脉散",
-        "summary": "一般食品系列。"
+        "summary": "身体护理系列。"
       },
       "ssanghwatang": {
         "title": "双和汤",
-        "summary": "一般食品系列。"
+        "summary": "身体护理系列。"
       },
       "carebase-health-platform": {
         "title": "CAREBASE 健康管理平台",
