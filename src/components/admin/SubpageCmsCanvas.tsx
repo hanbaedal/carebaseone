@@ -37,6 +37,7 @@ export function SubpageCmsCanvas({
   onPickBackground,
   body,
   publicHero = false,
+  sharpHero = false,
 }: {
   page: CmsPageDef;
   heroSrc: string;
@@ -53,6 +54,8 @@ export function SubpageCmsCanvas({
   body?: ReactNode;
   /** 회사특징처럼 공개 히어로 높이에 맞춥니다. */
   publicHero?: boolean;
+  /** 회사소개 허브 — 원본을 선명하게, 기존 박스 안에 전부 표시 */
+  sharpHero?: boolean;
 }) {
   const footerBgCss = resolvePageFooterBackground(footerBg, PAGE_FOOTER_BG_DEFAULT);
   const footerColor = pageFooterTextColor(footerBgCss);
@@ -74,9 +77,16 @@ export function SubpageCmsCanvas({
             alt=""
             fill
             priority
-            className="object-cover object-center opacity-55"
+            variant={sharpHero ? "original" : "display"}
+            className={
+              sharpHero
+                ? "object-contain object-center"
+                : "object-cover object-center opacity-55"
+            }
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+          {sharpHero ? null : (
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+          )}
           <button
             type="button"
             aria-label="배경 이미지 편집"

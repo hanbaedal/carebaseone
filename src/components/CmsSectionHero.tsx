@@ -45,6 +45,7 @@ export async function CmsSectionHero({
 
   const heroRaw = t("heroImage");
   const heroSrc = heroRaw?.trim() ? resolveHeroImageSrc(heroRaw) : imageFallback;
+  const sharpHero = section === "about";
 
   function styleFor(key: HeroTextKey | "body") {
     const textPath = `${section}.${key}`;
@@ -73,9 +74,16 @@ export async function CmsSectionHero({
           alt=""
           fill
           priority
-          className="object-cover object-center opacity-55"
+          variant={sharpHero ? "original" : "display"}
+          className={
+            sharpHero
+              ? "object-contain object-center"
+              : "object-cover object-center opacity-55"
+          }
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+        {sharpHero ? null : (
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+        )}
         <div className="relative flex min-h-[56vh] w-full flex-col justify-end px-guest-gutter pb-16 pt-28">
           <p className="font-semibold tracking-[0.22em]" style={styleFor("kicker")}>
             {kicker}

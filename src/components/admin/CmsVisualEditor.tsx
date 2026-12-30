@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { saveContentInline } from "@/app/admin/actions";
 import { HomeCmsCanvas } from "@/components/admin/HomeCmsCanvas";
 import { SubpageCmsCanvas } from "@/components/admin/SubpageCmsCanvas";
+import { MediaAwareImage } from "@/components/MediaAwareImage";
 import {
   cmsUsesPublicHero,
   resolveCmsVisualBody,
@@ -36,6 +37,7 @@ import {
   scalePathFor,
   clampHomeScale,
   homeFontLabel,
+  cmsMediaSlugFromValue,
   resolveHeroImageSrc,
   resolveHomeTextColorHex,
   parseHomeScale,
@@ -526,6 +528,7 @@ export function CmsVisualEditor({
               }}
               onPickBackground={openBackgroundPicker}
               publicHero={usePublicHero}
+              sharpHero={page.key === "about"}
               body={resolveCmsVisualBody({
                 page,
                 values: canvasValues,
@@ -552,6 +555,23 @@ export function CmsVisualEditor({
               >
                 배경 이미지 선택
               </button>
+              {page.key === "about" ? (
+                <button
+                  type="button"
+                  onClick={openBackgroundPicker}
+                  className="relative mt-2 block aspect-[16/9] w-full overflow-hidden rounded-md border border-ink/10 bg-brand-ink"
+                  aria-label="선택한 배경 이미지"
+                >
+                  <MediaAwareImage
+                    src={subpageHeroSrc}
+                    mediaSlug={cmsMediaSlugFromValue(subpageHeroRaw)}
+                    alt=""
+                    fill
+                    variant="original"
+                    className="object-contain object-center"
+                  />
+                </button>
+              ) : null}
               <p className="mt-1 truncate text-[10px] text-ink/45">
                 {draft[heroImagePath]
                   ? draft[heroImagePath].startsWith("/")

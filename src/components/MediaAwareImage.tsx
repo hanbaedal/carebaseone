@@ -79,7 +79,11 @@ export function MediaAwareImage({
       srcSet={responsive ? `${thumb} 800w, ${optimized} 1200w` : undefined}
       sizes={responsive ? "(max-width: 767px) 100vw, 1200px" : undefined}
       alt={alt}
-      className={fill ? `absolute inset-0 h-full w-full object-cover ${className ?? ""}` : className}
+      className={
+        fill
+          ? `absolute inset-0 h-full w-full ${className?.includes("object-contain") ? "" : "object-cover"} ${className ?? ""}`
+          : className
+      }
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
