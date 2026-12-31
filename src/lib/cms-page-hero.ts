@@ -8,7 +8,13 @@ import { sectionHeroImagePath } from "@/lib/cms-typography";
 const HERO_IMAGE_BY_KEY: Record<string, string> = {
   about: images.close,
   technology: images.leaves,
+  patents: images.lab,
+  certifications: images.usa,
+  research: images.leaves,
   community: images.close,
+  notice: images.close,
+  archive: images.lab,
+  gallery: images.beauty,
   greeting: images.close,
   features: images.lab,
   solution: images.wellness,
@@ -85,8 +91,13 @@ export function cmsHeroSlots(page: CmsPageDef): CmsHeroSlots {
 }
 
 function messagesHasLede(section: string) {
-  // 인사말은 본문(body)만 쓰고 히어로 lede는 숨김. 문의는 공개 페이지와 같이 lede 노출.
-  return section !== "aboutGreeting";
+  // 인사말·기술 하위는 본문 소개를 쓰고 히어로 lede는 숨김. 문의·커뮤니티 하위는 공개와 같이 lede 노출.
+  return (
+    section !== "aboutGreeting" &&
+    section !== "patents" &&
+    section !== "certifications" &&
+    section !== "researchPage"
+  );
 }
 
 export function isCmsImageFieldPath(path: string) {

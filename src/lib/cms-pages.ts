@@ -14,7 +14,32 @@ export type CmsPageDef = {
   productCategory?: ProductLineCategory;
   /** 슬롯 경로 → 한글 라벨 */
   fieldLabels?: Record<string, string>;
+  /** 하위 히어로가 비어 있으면 이 섹션의 배경·그라데이션을 이어 씀 */
+  inheritHeroFrom?: string;
 };
+
+const SUBMENU_HERO_ONLY_PAGE_KEYS = new Set([
+  "patents",
+  "certifications",
+  "research",
+  "notice",
+  "archive",
+  "gallery",
+]);
+
+export function isSubmenuHeroOnlyPage(pageKey: string) {
+  return SUBMENU_HERO_ONLY_PAGE_KEYS.has(pageKey);
+}
+
+function submenuHeroLabels(section: string): Record<string, string> {
+  return {
+    [`${section}.heroImage`]: "배경 이미지",
+    [`${section}.heroGradient`]: "배경 이미지 그라데이션",
+    [`${section}.kicker`]: "키커",
+    [`${section}.title`]: "제목",
+    [`${section}.lede`]: "소개 문구",
+  };
+}
 
 const PRODUCT_LINE_CATEGORY_PAGES: CmsPageDef[] = (
   [
@@ -251,6 +276,30 @@ export const CMS_PAGES: CmsPageDef[] = [
     },
   },
   {
+    key: "patents",
+    label: "지식재산권",
+    preview: "/ko/patents",
+    section: "patents",
+    tab: "submenu",
+    fieldLabels: submenuHeroLabels("patents"),
+  },
+  {
+    key: "certifications",
+    label: "인증·규제",
+    preview: "/ko/certifications",
+    section: "certifications",
+    tab: "submenu",
+    fieldLabels: submenuHeroLabels("certifications"),
+  },
+  {
+    key: "research",
+    label: "연구·임상",
+    preview: "/ko/research",
+    section: "researchPage",
+    tab: "submenu",
+    fieldLabels: submenuHeroLabels("researchPage"),
+  },
+  {
     key: "community",
     label: "커뮤니티",
     preview: "/ko/community",
@@ -272,6 +321,33 @@ export const CMS_PAGES: CmsPageDef[] = [
       "community.hubCards.gallery.image": "갤러리 카드 이미지",
       "community.hubCards.contact.image": "문의 카드 이미지",
     },
+  },
+  {
+    key: "notice",
+    label: "공지사항",
+    preview: "/ko/community/notice",
+    section: "noticePage",
+    tab: "submenu",
+    inheritHeroFrom: "community",
+    fieldLabels: submenuHeroLabels("noticePage"),
+  },
+  {
+    key: "archive",
+    label: "자료실",
+    preview: "/ko/community/archive",
+    section: "archivePage",
+    tab: "submenu",
+    inheritHeroFrom: "community",
+    fieldLabels: submenuHeroLabels("archivePage"),
+  },
+  {
+    key: "gallery",
+    label: "갤러리",
+    preview: "/ko/community/gallery",
+    section: "galleryPage",
+    tab: "submenu",
+    inheritHeroFrom: "community",
+    fieldLabels: submenuHeroLabels("galleryPage"),
   },
   ...PRODUCT_LINE_CATEGORY_PAGES,
   {

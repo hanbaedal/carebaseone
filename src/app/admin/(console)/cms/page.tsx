@@ -1,7 +1,8 @@
 import { CmsVisualEditor } from "@/components/admin/CmsVisualEditor";
-import { getKoCmsEditorFields } from "@/lib/content";
+import { getCmsMessages, getKoCmsEditorFields } from "@/lib/content";
 import { cmsPageByKey } from "@/lib/cms-pages";
 import { listCmsImageMediaOptions } from "@/lib/media-lib";
+import { getPath } from "@/lib/text";
 export const dynamic = "force-dynamic";
 
 const notices: Record<string, string> = {
@@ -17,10 +18,17 @@ export default async function AdminCmsPage({
 }) {
   const query = await searchParams;
   const page = cmsPageByKey(query.page);
-  const [fields, mediaOptions] = await Promise.all([
+  const [fields, mediaOptions, korean] = await Promise.all([
     getKoCmsEditorFields(page.section),
     listCmsImageMediaOptions(),
+    page.inheritHeroFrom ? getCmsMessages("ko") : Promise.resolve(null),
   ]);
+  const inheritedHeroImage = page.inheritHeroFrom
+    ? getPath(korean, `${page.inheritHeroFrom}.heroImage`)
+    : "";
+  const inheritedHeroGradient = page.inheritHeroFrom
+    ? getPath(korean, `${page.inheritHeroFrom}.heroGradient`)
+    : "";
   const notice = query.status ? notices[query.status] : "";
   return (
     <CmsVisualEditor
@@ -30,6 +38,8 @@ export default async function AdminCmsPage({
       notice={query.message || notice}
       noticeError={query.status === "error"}
       mediaOptions={mediaOptions}
+      inheritedHeroImage={inheritedHeroImage}
+      inheritedHeroGradient={inheritedHeroGradient}
     />
   );
 }

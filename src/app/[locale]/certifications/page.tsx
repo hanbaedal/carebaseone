@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { PageHero } from "@/components/PageHero";
+import { CmsSectionHero } from "@/components/CmsSectionHero";
 import { PatentMediaPreviewGrid } from "@/components/PatentMediaPreviewGrid";
 import { GUEST_CONTENT_MAX } from "@/lib/guest-layout";
 import { images } from "@/lib/site";
@@ -24,7 +24,7 @@ export default async function CertificationsPage({
 
   return (
     <div>
-      <PageHero kicker={t("kicker")} title={t("title")} image={images.usa} />
+      <CmsSectionHero section="certifications" imageFallback={images.usa} showLede={false} />
       <section className={`mx-auto w-full ${GUEST_CONTENT_MAX} px-guest-gutter py-14`}>
         {t("lede") ? (
           <p className="mb-8 max-w-3xl text-sm leading-7 text-brand-ink/70">{t("lede")}</p>

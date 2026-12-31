@@ -22,7 +22,7 @@ import {
   heroGradientPath,
 } from "@/lib/hero-gradient";
 import type { KoCmsField } from "@/lib/content";
-import { fieldLabelFor, type CmsPageDef } from "@/lib/cms-pages";
+import { fieldLabelFor, isSubmenuHeroOnlyPage, type CmsPageDef } from "@/lib/cms-pages";
 import {
   cmsContentFieldPaths,
   cmsHeroSlots,
@@ -142,6 +142,8 @@ export function CmsVisualEditor({
   notice,
   noticeError,
   mediaOptions: mediaOptionsProp = [],
+  inheritedHeroImage = "",
+  inheritedHeroGradient = "",
 }: {
   page: CmsPageDef;
   fields: KoCmsField[];
@@ -149,6 +151,8 @@ export function CmsVisualEditor({
   notice?: string;
   noticeError?: boolean;
   mediaOptions?: CmsMediaOption[];
+  inheritedHeroImage?: string;
+  inheritedHeroGradient?: string;
 }) {
   const isHome = page.key === "home";
   const usePublicHero = cmsUsesPublicHero(page.key);
@@ -159,13 +163,20 @@ export function CmsVisualEditor({
     const list = isHome
       ? fields.filter((f) => (HOME_CMS_PATHS as readonly string[]).includes(f.path))
       : fields;
-    return list.filter(
+    const scoped = isSubmenuHeroOnlyPage(page.key)
+      ? list.filter((f) =>
+          /\.(heroImage|heroGradient|kicker|title|lede|kickerFont|kickerScale|kickerColor|titleFont|titleScale|titleColor|ledeFont|ledeScale|ledeColor)$/.test(
+            f.path,
+          ),
+        )
+      : list;
+    return scoped.filter(
       (f) =>
         !f.path.endsWith("footerText") &&
         f.path !== "aboutFeatures.ctaProduct" &&
         f.path !== "aboutFeatures.ctaGreeting",
     );
-  }, [fields, isHome]);
+  }, [fields, isHome, page.key]);
 
   const heroSlots = useMemo(() => cmsHeroSlots(page), [page]);
   const heroImagePath = isHome
@@ -279,7 +290,9 @@ export function CmsVisualEditor({
 
   const footerPaths = pageFooterPaths(page.section);
   const heroGradientField = heroGradientPath(page.section, page.productCategory);
-  const heroGradientFallback = defaultHeroGradient(page.section, page.key === "about");
+  const heroGradientFallback =
+    inheritedHeroGradient.trim() || defaultHeroGradient(page.section, page.key === "about");
+  const shownHeroGradient = (draft[heroGradientField] ?? "").trim() || heroGradientFallback;
   const hasPageFooter = useMemo(
     () => editorFields.some((f) => f.path === footerPaths.bg),
     [editorFields, footerPaths.bg],
@@ -456,14 +469,18 @@ export function CmsVisualEditor({
     ? resolvePreviewActiveSlot(slot, typoTextPath, previewPin)
     : null;
 
-  const subpageHeroRaw = resolveCmsPageHeroRaw(
+  const ownHeroRaw = resolveCmsPageHeroRaw(
     page.section,
     canvasValues,
     page.productCategory,
   );
+  const subpageHeroRaw = ownHeroRaw || inheritedHeroImage.trim();
+  const heroCanvasValues = subpageHeroRaw
+    ? { ...canvasValues, [heroImagePath]: subpageHeroRaw }
+    : canvasValues;
   const subpageHeroSrc = resolveCmsPageHeroSrc(
     page.section,
-    canvasValues,
+    heroCanvasValues,
     page.key,
     page.productCategory,
   );
@@ -537,7 +554,7 @@ export function CmsVisualEditor({
               contentPaths={contentPaths}
               activeSlot={slot}
               footerBg={draft[footerPaths.bg] ?? PAGE_FOOTER_BG_DEFAULT}
-              heroGradient={draft[heroGradientField] ?? heroGradientFallback}
+              heroGradient={shownHeroGradient}
               onSelectSlot={handleSubpageSlot}
               onEditFooter={() => {
                 setPreviewPin(null);
@@ -764,7 +781,7 @@ export function CmsVisualEditor({
               className="w-full rounded-md border border-ink/15 bg-ink/5 px-2 py-2 text-[12px] text-brand hover:bg-brand/5"
             >
               배경 이미지 그라데이션 (
-              {heroGradientLabel(draft[heroGradientField] ?? "", heroGradientFallback)})
+              {heroGradientLabel(shownHeroGradient, heroGradientFallback)})
             </button>
           </div>
 

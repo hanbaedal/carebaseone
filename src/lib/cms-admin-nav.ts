@@ -31,6 +31,7 @@ function parseAdminLocation(pathname: string, search: URLSearchParams): string |
     if (focus === "archive") return "archive";
     return null;
   }
+  if (path === "/admin/gallery") return "gallery";
   if (path === "/admin/notices") return "notice";
   if (path === "/admin/posts") {
     const type = search.get("type");
@@ -62,7 +63,13 @@ const CMS_PAGE_TO_NAV_KEY: Record<string, string> = {
   patch: "patch",
   healthPlatform: "healthPlatform",
   technology: "technology",
+  patents: "patents",
+  certifications: "certifications",
+  research: "research",
   community: "community",
+  notice: "notice",
+  archive: "archive",
+  gallery: "gallery",
   contact: "contact",
 };
 

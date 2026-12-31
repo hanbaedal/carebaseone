@@ -10,6 +10,7 @@ import { getApprovedMember } from "@/lib/member-session";
 import { resolveLocale } from "@/lib/locale";
 import { GUEST_CONTENT_MAX } from "@/lib/guest-layout";
 import { images } from "@/lib/site";
+import { inheritedCommunityHero } from "@/lib/community-submenu-hero";
 import { SectionTail } from "@/components/SectionTail";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,11 @@ export default async function ArchivePage({
   const member = await getApprovedMember();
   const memberOk = Boolean(member);
 
-  const [items, posts] = await Promise.all([listArchiveMedia(memberOk), listPosts("archive", memberOk)]);
+  const [items, posts, hero] = await Promise.all([
+    listArchiveMedia(memberOk),
+    listPosts("archive", memberOk),
+    inheritedCommunityHero(images.lab),
+  ]);
 
   const gridLabels = {
     view: t("gridView"),
@@ -65,13 +70,9 @@ export default async function ArchivePage({
   return (
     <div>
       <CmsSectionHero
-        section="community"
-        imageFallback={images.lab}
-        copy={{
-          kicker: t("kicker"),
-          title: t("sections.archive"),
-          lede: t("archiveLede"),
-        }}
+        section="archivePage"
+        imageFallback={hero.imageFallback}
+        gradientFallback={hero.gradientFallback}
       />
       <section className="bg-paper py-12 sm:py-16">
         <div className={`mx-auto w-full ${GUEST_CONTENT_MAX} space-y-12 px-guest-gutter`}>

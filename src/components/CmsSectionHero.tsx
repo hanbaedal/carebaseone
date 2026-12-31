@@ -29,18 +29,27 @@ type CmsHeroSection =
   | "business"
   | "product"
   | "technology"
+  | "patents"
+  | "certifications"
+  | "researchPage"
   | "community"
+  | "noticePage"
+  | "archivePage"
+  | "galleryPage"
   | "contact";
 
 export async function CmsSectionHero({
   section,
   imageFallback = images.hero,
   showLede = true,
+  gradientFallback,
   copy,
 }: {
   section: CmsHeroSection;
   imageFallback?: string;
   showLede?: boolean;
+  /** 값이 비어 있을 때 쓸 그라데이션. 커뮤니티 하위가 허브 설정을 이어받을 때 사용 */
+  gradientFallback?: string;
   /** 하위 페이지(공지 등) — 커뮤니티 히어로 스타일 유지, 문구만 교체 */
   copy?: { kicker?: string; title?: string; lede?: string };
 }) {
@@ -48,8 +57,10 @@ export async function CmsSectionHero({
 
   const heroRaw = t("heroImage");
   const sharpHero = section === "about";
-  const heroGradient = t("heroGradient");
-  const heroGradientFallback = defaultHeroGradient(section, sharpHero);
+  const storedGradient = t("heroGradient");
+  const heroGradient = storedGradient?.trim() ? storedGradient : (gradientFallback ?? "");
+  const heroGradientFallback =
+    gradientFallback?.trim() || defaultHeroGradient(section, sharpHero);
   const heroGradientView = resolveHeroGradientView(heroGradient, heroGradientFallback);
   const heroSrc = sharpHero
     ? resolveAboutHeroSrc(heroRaw, imageFallback)
