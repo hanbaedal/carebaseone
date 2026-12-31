@@ -4,8 +4,7 @@ import { getCmsMessages, type Locale } from "@/lib/content";
 import {
   PAGE_FOOTER_BG_DEFAULT,
   pageFooterBackgroundStyle,
-  pageFooterTextColor,
-  pageFooterTextShadow,
+  pageFooterTextAppearance,
   resolvePageFooterBackground,
 } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
@@ -23,14 +22,14 @@ export async function CmsPageFooter({ section, docked }: Props) {
   const messages = await getCmsMessages(locale);
   const bgRaw = getPath(messages, `${section}.footerBg`);
   const bg = resolvePageFooterBackground(bgRaw, PAGE_FOOTER_BG_DEFAULT);
-  const color = pageFooterTextColor(bg);
+  const { color, textShadow } = pageFooterTextAppearance(bg, section === "home");
 
   const inner = docked ? CMS_FOOTER_INNER_DOCKED : CMS_FOOTER_INNER;
 
   return (
     <footer
       className={`border-t border-black/10 ${docked ? "relative z-10 shrink-0" : ""}`}
-      style={{ ...pageFooterBackgroundStyle(bg), color, textShadow: pageFooterTextShadow(color) }}
+      style={{ ...pageFooterBackgroundStyle(bg), color, textShadow }}
     >
       <div className={inner}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">

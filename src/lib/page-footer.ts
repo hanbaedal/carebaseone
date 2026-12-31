@@ -159,9 +159,34 @@ export function pageFooterTextColor(bgCss: string) {
   return luminance(r, g, b) > 0.55 ? "#123a7a" : "#f4f0e6";
 }
 
+function footerLeftAlpha(bgCss: string) {
+  if (bgCss === "transparent") return 0;
+  const gradientMatch =
+    /^linear-gradient\(to left,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\)$/.exec(
+      bgCss,
+    );
+  if (gradientMatch) return Number(gradientMatch[7]);
+  const rgbaMatch = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(bgCss);
+  if (rgbaMatch) return Number(rgbaMatch[4]);
+  return null;
+}
+
 /** 사진 위에 글자가 올라가도 읽히도록, 어두운 글자에만 밝은 그림자를 둡니다. */
 export function pageFooterTextShadow(color: string) {
   return color === "#123a7a" ? "0 0 8px rgba(255,255,255,0.95), 0 1px 2px rgba(255,255,255,0.9)" : undefined;
+}
+
+/** 홈 사진 위처럼 왼쪽이 비치는 풋터는 밝은 글자와 어두운 그림자를 씁니다. */
+export function pageFooterTextAppearance(bgCss: string, overPhoto = false) {
+  const leftAlpha = footerLeftAlpha(bgCss);
+  if (overPhoto && leftAlpha !== null && leftAlpha < 0.55) {
+    return {
+      color: "#f7f4ec",
+      textShadow: "0 1px 2px rgba(0,0,0,0.8), 0 0 12px rgba(0,0,0,0.55)",
+    };
+  }
+  const color = pageFooterTextColor(bgCss);
+  return { color, textShadow: pageFooterTextShadow(color) };
 }
 
 export function pageFooterPaths(section: string) {
