@@ -21,7 +21,7 @@ import {
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
 import { pageFooterBackgroundStyle, pageFooterTextAppearance, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
-import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
+import { CMS_FOOTER_FRAME, CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 import { HeroGradientLayer } from "@/components/HeroGradientLayer";
 import { defaultHeroGradient } from "@/lib/hero-gradient";
 type SlotKey = "home.heroImage" | "home.kicker" | "home.headline" | "home.lede";
@@ -168,7 +168,7 @@ export function HomeCmsCanvas({
       </section>
 
       <footer
-        className="relative z-10 shrink-0 border-t border-black/10"
+        className={`${CMS_FOOTER_FRAME} relative z-10 shrink-0 border-t border-black/10`}
         style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor, textShadow: footerTextShadow }}
       >
         <div className={footerInner}>

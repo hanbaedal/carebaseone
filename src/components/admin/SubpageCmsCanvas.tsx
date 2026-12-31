@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { MediaAwareImage } from "@/components/MediaAwareImage";
 import { CompanyContactBlock } from "@/components/CompanyContactBlock";
-import { CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
+import { CMS_FOOTER_FRAME, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 import type { CmsHeroSlots } from "@/lib/cms-page-hero";
 import { fieldLabelFor, type CmsPageDef } from "@/lib/cms-pages";
 import { cmsTypoInlineStyle } from "@/lib/cms-typography-styles";
@@ -185,7 +185,7 @@ export function SubpageCmsCanvas({
       </div>
 
       <footer
-        className="shrink-0 cursor-pointer border-t border-black/10"
+        className={`${CMS_FOOTER_FRAME} shrink-0 cursor-pointer border-t border-black/10`}
         style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor, textShadow: pageFooterTextShadow(footerColor) }}
         onClick={onEditFooter}
         onKeyDown={(e) => {

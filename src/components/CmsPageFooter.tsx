@@ -7,7 +7,7 @@ import {
   pageFooterTextAppearance,
   resolvePageFooterBackground,
 } from "@/lib/page-footer";
-import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
+import { CMS_FOOTER_FRAME, CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 import { getPath } from "@/lib/text";
 
 type Props = {
@@ -28,7 +28,7 @@ export async function CmsPageFooter({ section, docked }: Props) {
 
   return (
     <footer
-      className={`border-t border-black/10 ${docked ? "relative z-10 shrink-0" : ""}`}
+      className={`${CMS_FOOTER_FRAME} border-t border-black/10 ${docked ? "relative z-10 shrink-0" : ""}`}
       style={{ ...pageFooterBackgroundStyle(bg), color, textShadow }}
     >
       <div className={inner}>
