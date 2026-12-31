@@ -39,12 +39,11 @@ export function FooterBgModal({
   const composed = composeFooterBgId(colorId, opacityKey);
   const previewBg = resolvePageFooterBackground(composed);
 
-  const apply = (nextColor: string, nextOpacity: typeof opacityKey) => {
+  const choose = (nextColor: string, nextOpacity: typeof opacityKey) => {
     const id = composeFooterBgId(nextColor, nextOpacity);
     setColorId(nextColor);
     setOpacityKey(nextOpacity);
     onSelect(id);
-    onClose();
   };
 
   return (
@@ -62,7 +61,9 @@ export function FooterBgModal({
         <h2 id="footer-bg-title" className="text-sm font-semibold text-brand-ink">
           풋터 배경색
         </h2>
-        <p className="mt-1 text-[10px] text-ink/50">미리보기에 반영됩니다. 저장 버튼으로 확정하세요.</p>
+        <p className="mt-1 text-[10px] text-ink/50">
+          그라데이션은 오른쪽의 선택한 색이 왼쪽으로 갈수록 비칩니다. 미리보기에 반영되며, 저장 버튼으로 확정하세요.
+        </p>
 
         <p className="mt-3 text-[11px] font-medium text-brand-ink">색</p>
         <div className="mt-1.5 grid grid-cols-4 gap-2">
@@ -74,7 +75,7 @@ export function FooterBgModal({
                 type="button"
                 title={item.label}
                 aria-label={item.label}
-                onClick={() => apply(item.id, opacityKey)}
+                onClick={() => choose(item.id, opacityKey)}
                 className={`flex flex-col items-center gap-1 rounded-lg p-1.5 ${
                   isSelected ? "ring-2 ring-brand ring-offset-1" : "hover:bg-ink/5"
                 }`}
@@ -89,7 +90,7 @@ export function FooterBgModal({
           })}
         </div>
 
-        <p className="mt-3 text-[11px] font-medium text-brand-ink">투명도</p>
+        <p className="mt-3 text-[11px] font-medium text-brand-ink">그라데이션</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {PAGE_FOOTER_OPACITIES.map((item) => {
             const isSelected = item.key === opacityKey;
@@ -97,7 +98,7 @@ export function FooterBgModal({
               <button
                 key={item.key}
                 type="button"
-                onClick={() => apply(colorId, item.key)}
+                onClick={() => choose(colorId, item.key)}
                 className={`rounded-md border px-2.5 py-1.5 text-[11px] ${
                   isSelected
                     ? "border-brand bg-brand/10 text-brand"
@@ -110,20 +111,23 @@ export function FooterBgModal({
           })}
         </div>
 
-        <div
-          className="mt-3 flex h-10 items-center justify-center rounded-md border border-ink/15 text-[10px] text-ink/50"
-          style={{
-            backgroundColor: previewBg,
-            backgroundImage:
-              previewBg === "transparent"
-                ? "linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%,#e5e7eb),linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%,#e5e7eb)"
-                : undefined,
-            backgroundSize: previewBg === "transparent" ? "12px 12px" : undefined,
-            backgroundPosition: previewBg === "transparent" ? "0 0, 6px 6px" : undefined,
-          }}
-        >
-          미리보기
+        <div className="relative mt-3 h-10 overflow-hidden rounded-md border border-ink/15">
+          <div className="absolute inset-0 bg-[#c5d5b8]" aria-hidden />
+          <div
+            className="absolute inset-0 flex items-center justify-center text-[10px] text-ink/60"
+            style={{ background: previewBg }}
+          >
+            미리보기
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-3 w-full rounded-md border border-ink/15 px-3 py-2 text-[12px] text-brand-ink hover:bg-ink/5"
+        >
+          닫기
+        </button>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import { fieldLabelFor, type CmsPageDef } from "@/lib/cms-pages";
 import { cmsTypoInlineStyle } from "@/lib/cms-typography-styles";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { cmsMediaSlugFromValue } from "@/lib/home-hero";
-import { pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
+import { pageFooterBackgroundStyle, pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { isCmsHubPage } from "@/lib/cms-hub-pages";
 
 function ring(active: boolean) {
@@ -182,7 +182,7 @@ export function SubpageCmsCanvas({
 
       <footer
         className="shrink-0 cursor-pointer border-t border-black/10"
-        style={{ backgroundColor: footerBgCss, color: footerColor }}
+        style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor }}
         onClick={onEditFooter}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {

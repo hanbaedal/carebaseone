@@ -3,6 +3,7 @@ import { CompanyContactBlock } from "@/components/CompanyContactBlock";
 import { getCmsMessages, type Locale } from "@/lib/content";
 import {
   PAGE_FOOTER_BG_DEFAULT,
+  pageFooterBackgroundStyle,
   pageFooterTextColor,
   resolvePageFooterBackground,
 } from "@/lib/page-footer";
@@ -27,8 +28,8 @@ export async function CmsPageFooter({ section, docked }: Props) {
 
   return (
     <footer
-      className={`border-t border-black/10 ${docked ? "shrink-0" : ""}`}
-      style={{ backgroundColor: bg, color }}
+      className={`border-t border-black/10 ${docked ? "relative z-10 shrink-0" : ""}`}
+      style={{ ...pageFooterBackgroundStyle(bg), color }}
     >
       <div className={inner}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">

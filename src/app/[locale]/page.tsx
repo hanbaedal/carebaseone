@@ -45,10 +45,8 @@ export default async function HomePage({
   const headlineFamily = resolveHomeFontFamily(t("home.headlineFont"), HOME_HEADLINE_FONT_DEFAULT);
   const ledeFamily = resolveHomeFontFamily(t("home.ledeFont"), HOME_LEDE_FONT_DEFAULT);
   return (
-    <div className={`${HOME_VIEWPORT_SHELL} bg-paper`}>
-      <section
-        className={`${GUEST_HERO_FRAME} min-h-0 flex-1 bg-brand-ink text-brand-ink`}
-      >
+    <div className={`${HOME_VIEWPORT_SHELL} relative bg-paper`}>
+      <div className="pointer-events-none absolute inset-y-0 left-1/2 w-full max-w-[1200px] -translate-x-1/2 overflow-hidden bg-brand-ink">
         <MediaAwareImage
           src={heroSrc}
           mediaSlug={cmsMediaSlugFromValue(heroImageRaw)}
@@ -57,7 +55,10 @@ export default async function HomePage({
           priority
           className={HOME_HERO_IMAGE_CLASS}
         />
-
+      </div>
+      <section
+        className={`${GUEST_HERO_FRAME} relative z-10 min-h-0 flex-1 text-brand-ink`}
+      >
         <div className={`relative flex h-full min-h-0 flex-col pt-4 pb-6 sm:pt-5 sm:pb-8 md:pt-6 md:pb-12 ${HOME_CONTENT_GUTTER}`}>
           <div className="home-hero-content flex min-h-0 w-full flex-1 flex-col justify-end gap-0 md:max-w-4xl">
             <p
@@ -91,7 +92,9 @@ export default async function HomePage({
           </div>
         </div>
       </section>
-      <CmsPageFooter section="home" docked />
+      <div className="relative z-10">
+        <CmsPageFooter section="home" docked />
+      </div>
     </div>
   );
 }

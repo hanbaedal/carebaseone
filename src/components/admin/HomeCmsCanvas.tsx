@@ -20,7 +20,7 @@ import {
 } from "@/lib/home-hero";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
-import { pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
+import { pageFooterBackgroundStyle, pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 type SlotKey = "home.heroImage" | "home.kicker" | "home.headline" | "home.lede";
 
@@ -89,8 +89,8 @@ export function HomeCmsCanvas({
   const footerInner = compact ? CMS_FOOTER_INNER_DOCKED : CMS_FOOTER_INNER;
 
   return (
-    <div className={`${rootClass} bg-paper`}>
-      <section className={`${GUEST_HERO_FRAME} min-h-0 flex-1 bg-brand-ink text-brand-ink`}>
+    <div className={`${rootClass} relative bg-paper`}>
+      <div className="pointer-events-none absolute inset-y-0 left-1/2 w-full max-w-[1200px] -translate-x-1/2 overflow-hidden bg-brand-ink">
         <MediaAwareImage
           src={heroSrc}
           mediaSlug={cmsMediaSlugFromValue(heroImageRaw)}
@@ -99,7 +99,8 @@ export function HomeCmsCanvas({
           priority
           className={HOME_HERO_IMAGE_CLASS}
         />
-
+      </div>
+      <section className={`${GUEST_HERO_FRAME} relative z-10 min-h-0 flex-1 text-brand-ink`}>
         <div className={`relative z-10 flex h-full min-h-0 flex-col pt-4 pb-6 sm:pt-5 sm:pb-8 md:pt-6 md:pb-12 ${HOME_CONTENT_GUTTER}`}>
           <div className="flex min-h-0 w-full flex-1 flex-col justify-end md:max-w-4xl">
             <button
@@ -162,8 +163,8 @@ export function HomeCmsCanvas({
       </section>
 
       <footer
-        className="shrink-0 border-t border-black/10"
-        style={{ backgroundColor: footerBgCss, color: footerColor }}
+        className="relative z-10 shrink-0 border-t border-black/10"
+        style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor }}
       >
         <div className={footerInner}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">

@@ -81,7 +81,12 @@ function hexToRgb(hex: string) {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-/** 공개·미리보기용 CSS background 값 */
+function rgba(hex: string, alpha: number) {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/** 공개·미리보기용 CSS background 값. 100%는 단색, 그 아래는 오른쪽 색이 왼쪽으로 갈수록 비치는 그라데이션 */
 export function resolvePageFooterBackground(
   value: string | undefined,
   fallback = PAGE_FOOTER_BG_DEFAULT,
@@ -92,8 +97,12 @@ export function resolvePageFooterBackground(
   const opacity = PAGE_FOOTER_OPACITIES.find((o) => o.key === opacityKey)?.alpha ?? 1;
   if (opacity <= 0) return "transparent";
   if (opacity >= 1) return hex;
-  const { r, g, b } = hexToRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+  return `linear-gradient(to left, ${rgba(hex, opacity)}, ${rgba(hex, 0)})`;
+}
+
+/** 그라데이션은 backgroundColor가 아니라 background로 칠합니다. */
+export function pageFooterBackgroundStyle(bgCss: string) {
+  return { background: bgCss };
 }
 
 /** @deprecated resolvePageFooterBackground 사용 */
@@ -106,26 +115,45 @@ export function pageFooterBgLabel(value: string | undefined, fallback = PAGE_FOO
   const { colorId, opacityKey } = parseFooterBgParts(id);
   const color = footerColorLabel(colorId);
   const opacity = PAGE_FOOTER_OPACITIES.find((o) => o.key === opacityKey)?.label ?? "100%";
-  return opacityKey === "100" ? color : `${color} ${opacity}`;
+  if (opacityKey === "100") return color;
+  if (opacityKey === "0") return `${color} 투명`;
+  return `${color} 그라데이션 ${opacity}`;
 }
 
 function luminance(r: number, g: number, b: number) {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-/** 배경(흰 바탕 기준 혼합) 대비 글자색 */
+function textColorForRgba(r: number, g: number, b: number, a: number) {
+  const er = r * a + 255 * (1 - a);
+  const eg = g * a + 255 * (1 - a);
+  const eb = b * a + 255 * (1 - a);
+  return luminance(er, eg, eb) > 0.55 ? "#123a7a" : "#f4f0e6";
+}
+
+/** 배경(흰 바탕 기준 혼합) 대비 글자색. 그라데이션은 글자가 있는 왼쪽을 기준으로 합니다. */
 export function pageFooterTextColor(bgCss: string) {
   if (bgCss === "transparent") return "#123a7a";
+  const gradientMatch =
+    /^linear-gradient\(to left,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\)$/.exec(
+      bgCss,
+    );
+  if (gradientMatch) {
+    return textColorForRgba(
+      Number(gradientMatch[4]),
+      Number(gradientMatch[5]),
+      Number(gradientMatch[6]),
+      Number(gradientMatch[7]),
+    );
+  }
   const rgbaMatch = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(bgCss);
   if (rgbaMatch) {
-    const r = Number(rgbaMatch[1]);
-    const g = Number(rgbaMatch[2]);
-    const b = Number(rgbaMatch[3]);
-    const a = Number(rgbaMatch[4]);
-    const er = r * a + 255 * (1 - a);
-    const eg = g * a + 255 * (1 - a);
-    const eb = b * a + 255 * (1 - a);
-    return luminance(er, eg, eb) > 0.55 ? "#123a7a" : "#f4f0e6";
+    return textColorForRgba(
+      Number(rgbaMatch[1]),
+      Number(rgbaMatch[2]),
+      Number(rgbaMatch[3]),
+      Number(rgbaMatch[4]),
+    );
   }
   const { r, g, b } = hexToRgb(bgCss);
   return luminance(r, g, b) > 0.55 ? "#123a7a" : "#f4f0e6";
