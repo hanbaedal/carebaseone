@@ -1,8 +1,9 @@
 .bar {
   position: fixed;
   z-index: 45;
-  top: 45%;
-  right: max(0.75rem, calc((100vw - min(100vw, 1200px)) / 2 + 0.75rem));
+  top: auto;
+  right: calc(var(--guest-fab-inset) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--guest-fab-inset) + env(safe-area-inset-bottom, 0px));
   display: grid;
   gap: 0.55rem;
 }
@@ -33,21 +34,6 @@
 .button:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-}
-
-@media (max-width: 767px) {
-  .bar {
-    top: auto;
-    right: max(0.75rem, env(safe-area-inset-right, 0px));
-    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-@media (max-height: 480px) {
-  .bar {
-    top: auto;
-    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
