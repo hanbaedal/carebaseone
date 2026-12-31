@@ -81,6 +81,7 @@
   },
   "home": {
     "heroImage": "",
+    "heroGradient": "none",
     "kickerScale": "100",
     "kickerColor": "blue",
     "kickerFont": "gothic",
@@ -142,6 +143,7 @@
   },
   "about": {
     "heroImage": "",
+    "heroGradient": "none",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -200,6 +202,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -237,6 +240,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -249,6 +253,7 @@
   },
   "technology": {
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "white",
@@ -327,6 +332,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -350,6 +356,7 @@
         "text": "자연에서 온 원료를 담은 건강식품.",
         "items": "땃두릅 · 육미송화",
         "image": "",
+        "heroGradient": "default",
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black"
@@ -359,6 +366,7 @@
         "text": "일상에 곁들이는 식품.",
         "items": "Happy N:O · 생맥산 · 쌍화탕",
         "image": "",
+        "heroGradient": "default",
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black"
@@ -368,6 +376,7 @@
         "text": "피부와 모발을 위한 데일리 케어.",
         "items": "慈蓮(자련) 쿠션 등",
         "image": "",
+        "heroGradient": "default",
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black"
@@ -377,6 +386,7 @@
         "text": "일상과 스포츠 현장에 가볍게 더하는 패치.",
         "items": "바이오힐링 패치 라인",
         "image": "",
+        "heroGradient": "default",
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black"
@@ -386,6 +396,7 @@
         "text": "데이터와 서비스로 건강을 연결하는 플랫폼.",
         "items": "CAREBASE 건강관리",
         "image": "",
+        "heroGradient": "default",
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black"
@@ -394,6 +405,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -580,6 +592,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -610,6 +623,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -705,6 +719,7 @@
   },
   "community": {
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "white",
@@ -850,6 +865,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",

@@ -373,6 +373,7 @@ function skipAutoTranslate(path: string, koText: string) {
     path.endsWith("Color") ||
     path.endsWith("Font") ||
     path.endsWith("footerBg") ||
+    path.endsWith("heroGradient") ||
     path.endsWith("heroImage") ||
     path.endsWith("sideImage")
   )

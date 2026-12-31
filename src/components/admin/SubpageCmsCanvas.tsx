@@ -11,6 +11,8 @@ import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { cmsMediaSlugFromValue } from "@/lib/home-hero";
 import { pageFooterBackgroundStyle, pageFooterTextColor, pageFooterTextShadow, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { isCmsHubPage } from "@/lib/cms-hub-pages";
+import { HeroGradientLayer, heroImageDimClass } from "@/components/HeroGradientLayer";
+import { defaultHeroGradient, resolveHeroGradientView } from "@/lib/hero-gradient";
 
 function ring(active: boolean) {
   return active
@@ -32,6 +34,7 @@ export function SubpageCmsCanvas({
   contentPaths,
   activeSlot,
   footerBg,
+  heroGradient,
   onSelectSlot,
   onEditFooter,
   onPickBackground,
@@ -47,6 +50,7 @@ export function SubpageCmsCanvas({
   contentPaths: string[];
   activeSlot: string | null;
   footerBg: string;
+  heroGradient: string;
   onSelectSlot: (path: string) => void;
   onEditFooter: () => void;
   onPickBackground: () => void;
@@ -59,6 +63,8 @@ export function SubpageCmsCanvas({
 }) {
   const footerBgCss = resolvePageFooterBackground(footerBg, PAGE_FOOTER_BG_DEFAULT);
   const footerColor = pageFooterTextColor(footerBgCss);
+  const heroGradientFallback = defaultHeroGradient(page.section, sharpHero);
+  const heroGradientView = resolveHeroGradientView(heroGradient, heroGradientFallback);
 
   const kicker = hero.kicker ? values[hero.kicker] ?? "" : "";
   const title = hero.title ? values[hero.title] ?? "" : "";
@@ -85,12 +91,10 @@ export function SubpageCmsCanvas({
             className={
               sharpHero
                 ? "block h-auto w-full border border-brand-ink/30"
-                : "object-cover object-center opacity-55"
+                : heroImageDimClass(heroGradientView.dimImage, "object-cover object-center")
             }
           />
-          {sharpHero ? null : (
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
-          )}
+          <HeroGradientLayer value={heroGradient} fallback={heroGradientFallback} />
           <button
             type="button"
             aria-label="배경 이미지 편집"

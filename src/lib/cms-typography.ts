@@ -27,7 +27,7 @@ export function isCmsTypoTextPath(path: string) {
 export function cmsTypoKind(path: string): CmsTypoKindName | null {
   if (!path) return null;
   if (isImagePath(path)) return null;
-  if (/(?:Scale|Color|Font|footerBg|footerText)$/.test(path)) return null;
+  if (/(?:Scale|Color|Font|footerBg|footerText|heroGradient)$/.test(path)) return null;
 
   const last = path.split(".").pop() ?? "";
   if (last === "kicker") return "kicker";

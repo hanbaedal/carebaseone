@@ -1,7 +1,9 @@
 import { MediaAwareImage } from "@/components/MediaAwareImage";
 import { getTranslations } from "next-intl/server";
 import { images } from "@/lib/site";
+import { HeroGradientLayer, heroImageDimClass } from "@/components/HeroGradientLayer";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
+import { defaultHeroGradient, resolveHeroGradientView } from "@/lib/hero-gradient";
 import {
   cmsMediaSlugFromValue,
   homeHeadlineFontSizeFluid,
@@ -46,6 +48,9 @@ export async function CmsSectionHero({
 
   const heroRaw = t("heroImage");
   const sharpHero = section === "about";
+  const heroGradient = t("heroGradient");
+  const heroGradientFallback = defaultHeroGradient(section, sharpHero);
+  const heroGradientView = resolveHeroGradientView(heroGradient, heroGradientFallback);
   const heroSrc = sharpHero
     ? resolveAboutHeroSrc(heroRaw, imageFallback)
     : heroRaw?.trim()
@@ -84,6 +89,7 @@ export async function CmsSectionHero({
             variant="original"
             className="block h-auto w-full border border-brand-ink/30"
           />
+          <HeroGradientLayer value={heroGradient} fallback={heroGradientFallback} />
           {hasHeroText ? (
             <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end px-guest-gutter pb-8 pt-10">
               {kicker.trim() ? (
@@ -123,9 +129,9 @@ export async function CmsSectionHero({
           alt=""
           fill
           priority
-          className="object-cover object-center opacity-55"
+          className={heroImageDimClass(heroGradientView.dimImage, "object-cover object-center")}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+        <HeroGradientLayer value={heroGradient} fallback={heroGradientFallback} />
         <div className="relative flex min-h-[56vh] w-full flex-col justify-end px-guest-gutter pb-16 pt-28">
           <p className="font-semibold tracking-[0.22em]" style={styleFor("kicker")}>
             {kicker}

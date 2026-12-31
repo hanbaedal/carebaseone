@@ -22,6 +22,8 @@ import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
 import { pageFooterBackgroundStyle, pageFooterTextAppearance, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
+import { HeroGradientLayer } from "@/components/HeroGradientLayer";
+import { defaultHeroGradient } from "@/lib/hero-gradient";
 type SlotKey = "home.heroImage" | "home.kicker" | "home.headline" | "home.lede";
 
 export function HomeCmsCanvas({
@@ -40,6 +42,7 @@ export function HomeCmsCanvas({
   headlineFont,
   ledeFont,
   footerBg,
+  heroGradient,
   activeSlot,
   onSelectSlot,
   onPickBackground,
@@ -60,6 +63,7 @@ export function HomeCmsCanvas({
   headlineFont: string;
   ledeFont: string;
   footerBg: string;
+  heroGradient: string;
   activeSlot: SlotKey | null;
   onSelectSlot: (slot: SlotKey) => void;
   onPickBackground: () => void;
@@ -99,6 +103,7 @@ export function HomeCmsCanvas({
           priority
           className={HOME_HERO_IMAGE_CLASS}
         />
+        <HeroGradientLayer value={heroGradient} fallback={defaultHeroGradient("home")} />
       </div>
       <section className={`${GUEST_HERO_FRAME} relative z-10 min-h-0 flex-1 text-brand-ink`}>
         <div className={`relative z-10 flex h-full min-h-0 flex-col pt-4 pb-6 sm:pt-5 sm:pb-8 md:pt-6 md:pb-12 ${HOME_CONTENT_GUTTER}`}>

@@ -81,6 +81,7 @@
   },
   "home": {
     "heroImage": "",
+    "heroGradient": "none",
     "kickerScale": "100",
     "kickerColor": "blue",
     "kickerFont": "gothic",
@@ -142,6 +143,7 @@
   },
   "about": {
     "heroImage": "",
+    "heroGradient": "none",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -200,6 +202,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -237,6 +240,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -249,6 +253,7 @@
   },
   "technology": {
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "white",
@@ -327,6 +332,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -352,7 +358,8 @@
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black",
-        "image": ""
+        "image": "",
+        "heroGradient": "default"
       },
       "generalFood": {
         "title": "身体护理",
@@ -361,7 +368,8 @@
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black",
-        "image": ""
+        "image": "",
+        "heroGradient": "default"
       },
       "cosmetics": {
         "title": "化妆品",
@@ -370,7 +378,8 @@
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black",
-        "image": ""
+        "image": "",
+        "heroGradient": "default"
       },
       "patch": {
         "title": "健康护理贴剂",
@@ -379,7 +388,8 @@
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black",
-        "image": ""
+        "image": "",
+        "heroGradient": "default"
       },
       "healthPlatform": {
         "title": "功能性原料",
@@ -388,12 +398,14 @@
         "titleFont": "gothic",
         "titleScale": "100",
         "titleColor": "black",
-        "image": ""
+        "image": "",
+        "heroGradient": "default"
       }
     },
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -580,6 +592,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -610,6 +623,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",
@@ -705,6 +719,7 @@
   },
   "community": {
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "white",
@@ -850,6 +865,7 @@
     "footerBg": "white",
     "footerText": "",
     "heroImage": "",
+    "heroGradient": "default",
     "kickerFont": "gothic",
     "kickerScale": "100",
     "kickerColor": "blue",

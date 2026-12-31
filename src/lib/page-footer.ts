@@ -86,7 +86,7 @@ function rgba(hex: string, alpha: number) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-/** 공개·미리보기용 CSS background 값. 100%는 단색, 그 아래는 오른쪽 색이 왼쪽으로 갈수록 비치는 그라데이션 */
+/** 공개·미리보기용 CSS background 값. 100%는 단색, 그 아래는 왼쪽 색이 오른쪽으로 갈수록 비치는 그라데이션 */
 export function resolvePageFooterBackground(
   value: string | undefined,
   fallback = PAGE_FOOTER_BG_DEFAULT,
@@ -97,7 +97,7 @@ export function resolvePageFooterBackground(
   const opacity = PAGE_FOOTER_OPACITIES.find((o) => o.key === opacityKey)?.alpha ?? 1;
   if (opacity <= 0) return "transparent";
   if (opacity >= 1) return hex;
-  return `linear-gradient(to left, ${rgba(hex, opacity)}, ${rgba(hex, 0)})`;
+  return `linear-gradient(to right, ${rgba(hex, opacity)}, ${rgba(hex, 0)})`;
 }
 
 /** 그라데이션은 backgroundColor가 아니라 background로 칠합니다. */
@@ -135,15 +135,15 @@ function textColorForRgba(r: number, g: number, b: number, a: number) {
 export function pageFooterTextColor(bgCss: string) {
   if (bgCss === "transparent") return "#123a7a";
   const gradientMatch =
-    /^linear-gradient\(to left,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\)$/.exec(
+    /^linear-gradient\(to right,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\)\)$/.exec(
       bgCss,
     );
   if (gradientMatch) {
     return textColorForRgba(
+      Number(gradientMatch[1]),
+      Number(gradientMatch[2]),
+      Number(gradientMatch[3]),
       Number(gradientMatch[4]),
-      Number(gradientMatch[5]),
-      Number(gradientMatch[6]),
-      Number(gradientMatch[7]),
     );
   }
   const rgbaMatch = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(bgCss);
@@ -162,10 +162,10 @@ export function pageFooterTextColor(bgCss: string) {
 function footerLeftAlpha(bgCss: string) {
   if (bgCss === "transparent") return 0;
   const gradientMatch =
-    /^linear-gradient\(to left,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\)$/.exec(
+    /^linear-gradient\(to right,\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\),\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*[\d.]+\)\)$/.exec(
       bgCss,
     );
-  if (gradientMatch) return Number(gradientMatch[7]);
+  if (gradientMatch) return Number(gradientMatch[4]);
   const rgbaMatch = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(bgCss);
   if (rgbaMatch) return Number(rgbaMatch[4]);
   return null;

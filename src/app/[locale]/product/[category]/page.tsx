@@ -25,6 +25,8 @@ import { cmsTypoStyleFromT } from "@/lib/cms-typography-styles";
 import { resolveLocale } from "@/lib/locale";
 import { Link } from "@/i18n/navigation";
 import { SectionTail } from "@/components/SectionTail";
+import { HeroGradientLayer, heroImageDimClass } from "@/components/HeroGradientLayer";
+import { defaultHeroGradient, resolveHeroGradientView } from "@/lib/hero-gradient";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,9 @@ export default async function ProductCategoryPage({
   const kicker = tr("kicker");
   const heroImageRaw = tr(`categories.${category}.image`);
   const heroSrc = resolveHubBlockImageSrc(cmsPageHeroImage(category), heroImageRaw);
+  const heroGradient = tr(`categories.${category}.heroGradient`);
+  const heroGradientFallback = defaultHeroGradient("product");
+  const heroGradientView = resolveHeroGradientView(heroGradient, heroGradientFallback);
 
   function styleFor(kind: "kicker" | "title" | "lede") {
     const textPath =
@@ -94,9 +99,9 @@ export default async function ProductCategoryPage({
             alt=""
             fill
             priority
-            className="object-cover object-center opacity-55"
+            className={heroImageDimClass(heroGradientView.dimImage, "object-cover object-center")}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-ink/80 via-brand-ink/45 to-transparent" />
+          <HeroGradientLayer value={heroGradient} fallback={heroGradientFallback} />
           <div className="relative flex min-h-[56vh] w-full flex-col justify-end px-guest-gutter pb-16 pt-28">
             <p className="font-semibold tracking-[0.22em]" style={styleFor("kicker")}>
               {kicker}

@@ -15,6 +15,12 @@ import { FontScaleStepper } from "@/components/admin/FontScaleStepper";
 import { MediaPickerModal, type CmsMediaOption } from "@/components/admin/MediaPickerModal";
 import { TextColorModal } from "@/components/admin/TextColorModal";
 import { FooterBgModal } from "@/components/admin/FooterBgModal";
+import { HeroGradientModal } from "@/components/admin/HeroGradientModal";
+import {
+  defaultHeroGradient,
+  heroGradientLabel,
+  heroGradientPath,
+} from "@/lib/hero-gradient";
 import type { KoCmsField } from "@/lib/content";
 import { fieldLabelFor, type CmsPageDef } from "@/lib/cms-pages";
 import {
@@ -66,6 +72,7 @@ const HOME_CMS_PATHS = [
   "home.ledeScale",
   "home.ledeColor",
   "home.footerBg",
+  "home.heroGradient",
 ] as const;
 
 type HomeSlot = (typeof HOME_CMS_PATHS)[number];
@@ -105,6 +112,7 @@ function isMetaEditorPath(path: string) {
     path.endsWith("Color") ||
     path.endsWith("Font") ||
     path.endsWith("footerBg") ||
+    path.endsWith("heroGradient") ||
     isCmsImageFieldPath(path)
   );
 }
@@ -182,6 +190,7 @@ export function CmsVisualEditor({
   const [colorOpen, setColorOpen] = useState(false);
   const [fontOpen, setFontOpen] = useState(false);
   const [footerBgOpen, setFooterBgOpen] = useState(false);
+  const [heroGradientOpen, setHeroGradientOpen] = useState(false);
   const [previewPin, setPreviewPin] = useState<HomePreviewSlot | null>(null);
   const [saving, setSaving] = useState(false);
   const [inlineNotice, setInlineNotice] = useState<{ text: string; error?: boolean } | null>(
@@ -269,6 +278,8 @@ export function CmsVisualEditor({
   const colorFallback = typoTextPath ? defaultColorForTextPath(typoTextPath) : "blue";
 
   const footerPaths = pageFooterPaths(page.section);
+  const heroGradientField = heroGradientPath(page.section, page.productCategory);
+  const heroGradientFallback = defaultHeroGradient(page.section, page.key === "about");
   const hasPageFooter = useMemo(
     () => editorFields.some((f) => f.path === footerPaths.bg),
     [editorFields, footerPaths.bg],
@@ -398,6 +409,10 @@ export function CmsVisualEditor({
     setDraft((d) => ({ ...d, [footerPaths.bg]: bgId }));
   };
 
+  const pickHeroGradient = (id: string) => {
+    setDraft((d) => ({ ...d, [heroGradientField]: id }));
+  };
+
   const pickColor = (colorId: HomeTextColorId) => {
     if (!linkedColorPath) return;
     const textPath =
@@ -507,6 +522,7 @@ export function CmsVisualEditor({
               headlineFont={draft["home.headlineFont"] ?? "gothic"}
               ledeFont={draft["home.ledeFont"] ?? "myeongjo"}
               footerBg={draft["home.footerBg"] ?? "white"}
+              heroGradient={draft["home.heroGradient"] ?? heroGradientFallback}
               activeSlot={previewActiveSlot}
               onSelectSlot={handleHomeSlot}
               onPickBackground={openBackgroundPicker}
@@ -521,6 +537,7 @@ export function CmsVisualEditor({
               contentPaths={contentPaths}
               activeSlot={slot}
               footerBg={draft[footerPaths.bg] ?? PAGE_FOOTER_BG_DEFAULT}
+              heroGradient={draft[heroGradientField] ?? heroGradientFallback}
               onSelectSlot={handleSubpageSlot}
               onEditFooter={() => {
                 setPreviewPin(null);
@@ -740,6 +757,17 @@ export function CmsVisualEditor({
           )}
           </div>
 
+          <div className="shrink-0 border-t border-ink/10 px-3 py-2">
+            <button
+              type="button"
+              onClick={() => setHeroGradientOpen(true)}
+              className="w-full rounded-md border border-ink/15 bg-ink/5 px-2 py-2 text-[12px] text-brand hover:bg-brand/5"
+            >
+              배경 이미지 그라데이션 (
+              {heroGradientLabel(draft[heroGradientField] ?? "", heroGradientFallback)})
+            </button>
+          </div>
+
           {hasPageFooter ? (
             <div className="shrink-0 border-t border-ink/10 px-3 py-2">
               <button
@@ -783,6 +811,14 @@ export function CmsVisualEditor({
         value={draft[footerPaths.bg] ?? ""}
         onClose={() => setFooterBgOpen(false)}
         onSelect={pickFooterBg}
+      />
+
+      <HeroGradientModal
+        open={heroGradientOpen}
+        value={draft[heroGradientField] ?? ""}
+        fallback={heroGradientFallback}
+        onClose={() => setHeroGradientOpen(false)}
+        onSelect={pickHeroGradient}
       />
 
       <FontFamilyModal

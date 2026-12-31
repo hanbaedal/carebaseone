@@ -38,6 +38,7 @@ const PRODUCT_LINE_CATEGORY_PAGES: CmsPageDef[] = (
     [`product.categories.${key}.text`]: "소개 문구",
     [`product.categories.${key}.items`]: "대표 품목",
     [`product.categories.${key}.image`]: "배경 이미지",
+    [`product.categories.${key}.heroGradient`]: "배경 이미지 그라데이션",
   },
 }));
 
@@ -63,6 +64,7 @@ export const CMS_PAGES: CmsPageDef[] = [
       "home.ledeScale": "소개 문구 글자 크기(50~300%)",
       "home.ledeColor": "소개 문구 글자 컬러",
       "home.footerBg": "풋터 배경색",
+      "home.heroGradient": "배경 이미지 그라데이션",
     },
   },
   {
@@ -308,5 +310,6 @@ export function cmsPageByKey(key: string | undefined | null) {
 
 export function fieldLabelFor(page: CmsPageDef, path: string) {
   if (path.endsWith(".footerBg")) return "풋터 배경색";
+  if (path.endsWith("heroGradient")) return "배경 이미지 그라데이션";
   return page.fieldLabels?.[path] ?? path.split(".").slice(1).join(" · ");
 }

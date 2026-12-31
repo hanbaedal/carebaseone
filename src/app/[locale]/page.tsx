@@ -3,6 +3,8 @@ import { HomeHeroHeadline } from "@/components/HomeHeroHeadline";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/lib/locale";
 import { CmsPageFooter } from "@/components/CmsPageFooter";
+import { HeroGradientLayer } from "@/components/HeroGradientLayer";
+import { defaultHeroGradient } from "@/lib/hero-gradient";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
 import {
@@ -31,6 +33,7 @@ export default async function HomePage({
   const t = await getTranslations();
 
   const heroImageRaw = t("home.heroImage");
+  const heroGradient = t("home.heroGradient");
   const heroSrc = resolveHeroImageSrc(heroImageRaw);
   const kickerScale = parseHomeScale(t("home.kickerScale"));
   const headlineScale = parseHomeScale(t("home.headlineScale"));
@@ -55,6 +58,7 @@ export default async function HomePage({
           priority
           className={HOME_HERO_IMAGE_CLASS}
         />
+        <HeroGradientLayer value={heroGradient} fallback={defaultHeroGradient("home")} />
       </div>
       <section
         className={`${GUEST_HERO_FRAME} relative z-10 min-h-0 flex-1 text-brand-ink`}

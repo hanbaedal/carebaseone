@@ -100,6 +100,7 @@ export function isCmsImageFieldPath(path: string) {
 export function isCmsMetaFieldPath(path: string) {
   return (
     path.endsWith("footerBg") ||
+    path.endsWith("heroGradient") ||
     path.endsWith("footerText") ||
     path.endsWith("Scale") ||
     path.endsWith("Color") ||

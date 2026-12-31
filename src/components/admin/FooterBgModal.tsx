@@ -62,7 +62,7 @@ export function FooterBgModal({
           풋터 배경색
         </h2>
         <p className="mt-1 text-[10px] text-ink/50">
-          그라데이션은 오른쪽의 선택한 색이 왼쪽으로 갈수록 비칩니다. 미리보기에 반영되며, 저장 버튼으로 확정하세요.
+          그라데이션은 왼쪽의 선택한 색이 오른쪽으로 갈수록 비칩니다. 미리보기에 반영되며, 저장 버튼으로 확정하세요.
         </p>
 
         <p className="mt-3 text-[11px] font-medium text-brand-ink">색</p>
