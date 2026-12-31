@@ -159,6 +159,11 @@ export function pageFooterTextColor(bgCss: string) {
   return luminance(r, g, b) > 0.55 ? "#123a7a" : "#f4f0e6";
 }
 
+/** 사진 위에 글자가 올라가도 읽히도록, 어두운 글자에만 밝은 그림자를 둡니다. */
+export function pageFooterTextShadow(color: string) {
+  return color === "#123a7a" ? "0 0 8px rgba(255,255,255,0.95), 0 1px 2px rgba(255,255,255,0.9)" : undefined;
+}
+
 export function pageFooterPaths(section: string) {
   return {
     bg: `${section}.footerBg`,

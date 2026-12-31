@@ -20,7 +20,7 @@ import {
 } from "@/lib/home-hero";
 import { GUEST_HERO_FRAME } from "@/lib/guest-layout";
 import { HOME_CONTENT_GUTTER, HOME_VIEWPORT_SHELL } from "@/lib/home-layout";
-import { pageFooterBackgroundStyle, pageFooterTextColor, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
+import { pageFooterBackgroundStyle, pageFooterTextColor, pageFooterTextShadow, resolvePageFooterBackground, PAGE_FOOTER_BG_DEFAULT } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
 type SlotKey = "home.heroImage" | "home.kicker" | "home.headline" | "home.lede";
 
@@ -164,7 +164,7 @@ export function HomeCmsCanvas({
 
       <footer
         className="relative z-10 shrink-0 border-t border-black/10"
-        style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor }}
+        style={{ ...pageFooterBackgroundStyle(footerBgCss), color: footerColor, textShadow: pageFooterTextShadow(footerColor) }}
       >
         <div className={footerInner}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">

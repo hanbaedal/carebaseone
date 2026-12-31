@@ -5,6 +5,7 @@ import {
   PAGE_FOOTER_BG_DEFAULT,
   pageFooterBackgroundStyle,
   pageFooterTextColor,
+  pageFooterTextShadow,
   resolvePageFooterBackground,
 } from "@/lib/page-footer";
 import { CMS_FOOTER_INNER, CMS_FOOTER_INNER_DOCKED } from "@/lib/footer-layout";
@@ -29,7 +30,7 @@ export async function CmsPageFooter({ section, docked }: Props) {
   return (
     <footer
       className={`border-t border-black/10 ${docked ? "relative z-10 shrink-0" : ""}`}
-      style={{ ...pageFooterBackgroundStyle(bg), color }}
+      style={{ ...pageFooterBackgroundStyle(bg), color, textShadow: pageFooterTextShadow(color) }}
     >
       <div className={inner}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
