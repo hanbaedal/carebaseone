@@ -21,7 +21,7 @@ export function SectionSiblingNav() {
   return (
     <nav
       aria-label="메뉴 이전·다음"
-      className="border-t border-line bg-cream/60"
+      className={`mx-auto w-full ${GUEST_CONTENT_MAX} border-t border-line bg-cream/60`}
     >
       <div
         className={`mx-auto flex w-full ${GUEST_CONTENT_MAX} flex-wrap items-stretch justify-between gap-4 px-guest-gutter py-5 text-sm font-medium`}
