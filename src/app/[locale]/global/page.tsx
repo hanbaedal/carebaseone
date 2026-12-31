@@ -2,6 +2,7 @@ import { MediaAwareImage } from "@/components/MediaAwareImage";
 import { getTranslations } from "next-intl/server";
 import { CmsSectionHero } from "@/components/CmsSectionHero";
 import { CtaLink } from "@/components/CtaLink";
+import { GlobalNodeCopy } from "@/components/GlobalNodeCopy";
 import { images } from "@/lib/site";
 import { resolveLocale } from "@/lib/locale";
 import { SectionTail } from "@/components/SectionTail";
@@ -31,7 +32,7 @@ export default async function GlobalPage({
           const imageSrc = resolveGlobalNodeImageSrc(key, imageRaw);
           return (
             <article key={key}>
-              <div className="relative aspect-[16/10] overflow-hidden">
+              <div className="relative aspect-[16/7] overflow-hidden">
                 <MediaAwareImage
                   src={imageSrc}
                   mediaSlug={cmsMediaSlugFromValue(imageRaw)}
@@ -41,17 +42,16 @@ export default async function GlobalPage({
                 />
               </div>
               <h2
-                className="font-display mt-5 text-3xl"
+                className="font-display mt-5 text-2xl leading-snug md:text-[1.7rem]"
                 style={cmsTypoStyleFromT("global", `nodes.${key}.title`, tr)}
               >
                 {t(`global.nodes.${key}.title`)}
               </h2>
-              <p
+              <GlobalNodeCopy
                 className="mt-2 text-ink/70"
                 style={cmsTypoStyleFromT("global", `nodes.${key}.text`, tr)}
-              >
-                {t(`global.nodes.${key}.text`)}
-              </p>
+                text={t(`global.nodes.${key}.text`)}
+              />
             </article>
           );
         })}

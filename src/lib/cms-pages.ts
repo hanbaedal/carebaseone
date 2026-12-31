@@ -166,9 +166,9 @@ export const CMS_PAGES: CmsPageDef[] = [
       "global.nodes.usa.title": "미국 제목",
       "global.nodes.usa.text": "미국 설명",
       "global.nodes.usa.image": "미국 이미지",
-      "global.nodes.future.title": "앞으로 제목",
-      "global.nodes.future.text": "앞으로 설명",
-      "global.nodes.future.image": "앞으로 이미지",
+      "global.nodes.future.title": "글로벌 파트너십 제목",
+      "global.nodes.future.text": "글로벌 파트너십 설명",
+      "global.nodes.future.image": "글로벌 파트너십 이미지",
     },
   },
   {

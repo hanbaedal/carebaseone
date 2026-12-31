@@ -185,6 +185,103 @@ function replaceLegacySolutionText(value: Json): { value: Json; changed: boolean
   return { value: next, changed };
 }
 
+const LEGACY_GLOBAL_NODE_COPY: Record<Locale, { path: string; from: string; to: string }[]> = {
+  ko: [
+    { path: "global.nodes.korea.title", from: "한국", to: "한국 | 기술과 제품개발의 중심" },
+    {
+      path: "global.nodes.korea.text",
+      from: "기술, 연구, 브랜드.",
+      to: "산화질소 대사체 기술을 기반으로 연구기관 및 제조기업과 협력하여 다양한 헬스케어 제품을 개발하고 사업화합니다.\n- 산화질소 대사체 연구 및 기술협력\n- 헬스케어 제품 기획·개발\n- 생산 및 품질관리\n- 브랜드 개발과 국내외 공급",
+    },
+    { path: "global.nodes.usa.title", from: "미국", to: "미국 | 글로벌 브랜드와 사업화" },
+    {
+      path: "global.nodes.usa.text",
+      from: "판매, OEM, 브랜드.",
+      to: "미국 현지 협력기업과 함께 헬스케어 제품의 브랜드 사업화 및 글로벌 유통시장 진출을 추진합니다.\n- 자체 브랜드 및 OEM·ODM 사업\n- 온라인·오프라인 유통망 확대\n- 스포츠·웰니스 시장 개발\n- 글로벌 파트너십 구축",
+    },
+    { path: "global.nodes.china.title", from: "중국", to: "중국 | 시장개척과 현지 사업" },
+    {
+      path: "global.nodes.china.text",
+      from: "생산, 유통, 운영센터.",
+      to: "중국 현지 파트너와 협력하여 헬스케어 제품의 시장 진출과 안정적인 사업 기반 구축을 추진합니다.\n- 제품 수입 및 유통 네트워크 구축\n- 현지 인허가 및 시장 진출\n- 생산 및 사업 파트너십\n- 건강관리센터·시니어 시장 개척",
+    },
+    { path: "global.nodes.future.title", from: "앞으로", to: "글로벌 파트너십 | 세계로의 확장" },
+    {
+      path: "global.nodes.future.text",
+      from: "세계로 확장합니다.",
+      to: "국가별 전문기업 및 연구기관과 협력하여 새로운 헬스케어 시장을 개척하고 지속 가능한 글로벌 사업 모델을 구축합니다.\n- 해외 기술 및 사업 협력\n- 신규 시장 진출\n- 국제 연구개발 네트워크 구축\n- 글로벌 웰니스 사업 발굴",
+    },
+  ],
+  en: [
+    {
+      path: "global.nodes.korea.title",
+      from: "Korea",
+      to: "Korea | Center of technology and product development",
+    },
+    {
+      path: "global.nodes.korea.text",
+      from: "Technology, research, brand.",
+      to: "We develop and commercialize healthcare products with research institutes and manufacturers, based on nitric oxide metabolite technology.\n- Nitric oxide metabolite research and technical cooperation\n- Healthcare product planning and development\n- Production and quality control\n- Brand development and supply at home and abroad",
+    },
+    {
+      path: "global.nodes.usa.title",
+      from: "USA",
+      to: "USA | Global brands and commercialization",
+    },
+    {
+      path: "global.nodes.usa.text",
+      from: "Sales, OEM, brand.",
+      to: "With local partners in the United States, we commercialize healthcare brands and enter global distribution markets.\n- Own brands and OEM·ODM business\n- Online and offline distribution\n- Sports and wellness markets\n- Global partnerships",
+    },
+    {
+      path: "global.nodes.china.title",
+      from: "China",
+      to: "China | Market entry and local business",
+    },
+    {
+      path: "global.nodes.china.text",
+      from: "Production, distribution, operations.",
+      to: "We work with local partners in China to enter the healthcare market and build a stable business base.\n- Product import and distribution networks\n- Local registration and market entry\n- Production and business partnerships\n- Health-care centers and the senior market",
+    },
+    {
+      path: "global.nodes.future.title",
+      from: "Future",
+      to: "Global partnership | Expanding worldwide",
+    },
+    {
+      path: "global.nodes.future.text",
+      from: "Global expansion.",
+      to: "We work with specialist companies and research institutes in each country to open new healthcare markets and build a sustainable global business model.\n- Overseas technology and business cooperation\n- New market entry\n- International R&D networks\n- Global wellness businesses",
+    },
+  ],
+  zh: [
+    { path: "global.nodes.korea.title", from: "韩国", to: "韩国 | 技术与产品开发中心" },
+    {
+      path: "global.nodes.korea.text",
+      from: "技术、研究、品牌。",
+      to: "以氧化氮代谢物技术为基础，与研究机构和制造企业合作，开发并事业化多种健康护理产品。\n- 氧化氮代谢物研究与技术合作\n- 健康护理产品企划与开发\n- 生产与质量管理\n- 品牌开发与国内外供应",
+    },
+    { path: "global.nodes.usa.title", from: "美国", to: "美国 | 全球品牌与事业化" },
+    {
+      path: "global.nodes.usa.text",
+      from: "销售、OEM、品牌。",
+      to: "与美国本地合作企业一起，推进健康护理产品的品牌事业化和全球流通市场进入。\n- 自有品牌及 OEM·ODM 事业\n- 线上线下流通网扩大\n- 运动与健康生活市场开发\n- 全球合作伙伴关系建设",
+    },
+    { path: "global.nodes.china.title", from: "中国", to: "中国 | 市场开拓与本地事业" },
+    {
+      path: "global.nodes.china.text",
+      from: "生产、流通、运营中心。",
+      to: "与中国本地合作伙伴协作，推进健康护理产品的市场进入和稳定的事业基础。\n- 产品进口与流通网络建设\n- 本地许可与市场进入\n- 生产与事业合作\n- 健康管理中心与银发市场开拓",
+    },
+    { path: "global.nodes.future.title", from: "未来", to: "全球合作 | 走向世界" },
+    {
+      path: "global.nodes.future.text",
+      from: "全球拓展。",
+      to: "与各国专业企业和研究机构合作，开拓新的健康护理市场，构建可持续的全球事业模式。\n- 海外技术与事业合作\n- 新市场进入\n- 国际研发网络建设\n- 全球健康生活事业发掘",
+    },
+  ],
+};
+
 /** 저장된 예전 메뉴 이름을 현재 이름으로 바꿉니다. */
 export async function repairLegacyMenuLabels() {
   if (!process.env.MONGODB_URI) return;
@@ -201,6 +298,7 @@ export async function repairLegacyMenuLabels() {
         ...LEGACY_FEATURE_LABELS[locale],
         ...LEGACY_SOLUTION_LABELS[locale],
         ...LEGACY_PRODUCT_LABELS[locale],
+        ...LEGACY_GLOBAL_NODE_COPY[locale],
       ]) {
         if (getPath(messages, item.path) === item.from) {
           setPath(messages, item.path, item.to);

@@ -1,6 +1,7 @@
 "use client";
 
 import { MediaAwareImage } from "@/components/MediaAwareImage";
+import { GlobalNodeCopy } from "@/components/GlobalNodeCopy";
 import { cmsPreviewText, cmsSlotRing } from "@/components/admin/cms-slot";
 import { GUEST_CONTENT_MAX } from "@/lib/guest-layout";
 import { cmsMediaSlugFromValue } from "@/lib/home-hero";
@@ -37,7 +38,7 @@ export function GlobalCmsBody({
               type="button"
               onClick={() => onPickImage(imagePath)}
               aria-label="이미지 편집"
-              className={`relative aspect-[16/10] w-full overflow-hidden border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === imagePath)}`}
+              className={`relative aspect-[16/7] w-full overflow-hidden border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === imagePath)}`}
             >
               <MediaAwareImage
                 src={imageSrc}
@@ -56,7 +57,7 @@ export function GlobalCmsBody({
               className={`mt-5 block w-full border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === titlePath)}`}
             >
               <span
-                className="font-display text-3xl text-brand-ink"
+                className="font-display text-2xl leading-snug text-brand-ink md:text-[1.7rem]"
                 style={cmsTypoInlineStyle(titlePath, values)}
               >
                 {cmsPreviewText(values[titlePath] ?? "", "제목")}
@@ -67,9 +68,11 @@ export function GlobalCmsBody({
               onClick={() => onSelectSlot(textPath)}
               className={`mt-2 block w-full border-0 bg-transparent p-0 text-left ${cmsSlotRing(activeSlot === textPath)}`}
             >
-              <span className="text-ink/70" style={cmsTypoInlineStyle(textPath, values)}>
-                {cmsPreviewText(values[textPath] ?? "", "설명")}
-              </span>
+              <GlobalNodeCopy
+                className="text-ink/70"
+                style={cmsTypoInlineStyle(textPath, values)}
+                text={cmsPreviewText(values[textPath] ?? "", "설명")}
+              />
             </button>
           </article>
         );

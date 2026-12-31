@@ -30,6 +30,45 @@ const SITE_TITLES: Record<keyof typeof images, { ko: string; en: string; zh: str
   lab: { ko: "연구실", en: "Lab", zh: "实验室" },
 };
 
+const GLOBAL_NODE_IMAGES: CmsGalleryImageDef[] = [
+  {
+    slug: "gallery-site-global-korea",
+    publicPath: "/images/site/global-korea.jpg",
+    titleKo: "글로벌 · 한국",
+    titleEn: "Global · Korea",
+    titleZh: "全球 · 韩国",
+    fileName: "global-korea.jpg",
+    mime: "image/jpeg",
+  },
+  {
+    slug: "gallery-site-global-usa",
+    publicPath: "/images/site/global-usa.jpg",
+    titleKo: "글로벌 · 미국",
+    titleEn: "Global · USA",
+    titleZh: "全球 · 美国",
+    fileName: "global-usa.jpg",
+    mime: "image/jpeg",
+  },
+  {
+    slug: "gallery-site-global-china",
+    publicPath: "/images/site/global-china.jpg",
+    titleKo: "글로벌 · 중국",
+    titleEn: "Global · China",
+    titleZh: "全球 · 中国",
+    fileName: "global-china.jpg",
+    mime: "image/jpeg",
+  },
+  {
+    slug: "gallery-site-global-partnership",
+    publicPath: "/images/site/global-partnership.jpg",
+    titleKo: "글로벌 · 파트너십",
+    titleEn: "Global · Partnership",
+    titleZh: "全球 · 合作",
+    fileName: "global-partnership.jpg",
+    mime: "image/jpeg",
+  },
+];
+
 const PRODUCT_IMAGES: CmsGalleryImageDef[] = [
   {
     slug: "gallery-product-jaryeon-cushion",
@@ -104,7 +143,7 @@ export function cmsGalleryImageDefs(): CmsGalleryImageDef[] {
       mime,
     };
   });
-  return [...site, ...PRODUCT_IMAGES];
+  return [...site, ...GLOBAL_NODE_IMAGES, ...PRODUCT_IMAGES];
 }
 
 export function cmsGalleryFallbackOptions() {

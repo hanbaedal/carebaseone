@@ -557,23 +557,23 @@
     "lede": "From Korea, China, and the U.S., we expand global health markets through technology, distribution, and partnerships.",
     "nodes": {
       "korea": {
-        "title": "Korea",
-        "text": "Technology, research, brand.",
+        "title": "Korea | Center of technology and product development",
+        "text": "We develop and commercialize healthcare products with research institutes and manufacturers, based on nitric oxide metabolite technology.\n- Nitric oxide metabolite research and technical cooperation\n- Healthcare product planning and development\n- Production and quality control\n- Brand development and supply at home and abroad",
         "image": ""
       },
       "china": {
-        "title": "China",
-        "text": "Production, distribution, operations.",
+        "title": "China | Market entry and local business",
+        "text": "We work with local partners in China to enter the healthcare market and build a stable business base.\n- Product import and distribution networks\n- Local registration and market entry\n- Production and business partnerships\n- Health-care centers and the senior market",
         "image": ""
       },
       "usa": {
-        "title": "USA",
-        "text": "Sales, OEM, brand.",
+        "title": "USA | Global brands and commercialization",
+        "text": "With local partners in the United States, we commercialize healthcare brands and enter global distribution markets.\n- Own brands and OEM·ODM business\n- Online and offline distribution\n- Sports and wellness markets\n- Global partnerships",
         "image": ""
       },
       "future": {
-        "title": "Future",
-        "text": "Global expansion.",
+        "title": "Global partnership | Expanding worldwide",
+        "text": "We work with specialist companies and research institutes in each country to open new healthcare markets and build a sustainable global business model.\n- Overseas technology and business cooperation\n- New market entry\n- International R&D networks\n- Global wellness businesses",
         "image": ""
       }
     },
